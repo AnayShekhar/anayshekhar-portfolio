@@ -1,9 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 32 32">
-  <style>
-    path { fill: #20242d; }
-    @media (prefers-color-scheme: dark) {
-      path { fill: #f4f5f6; }
-    }
-  </style>
-  <path d="M0 0h8v8H0zm16 0h8v8h-8zM8 8h8v8H8zM0 16h8v8H0zm16 0h8v8h-8z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="181 187 128 128">
+  <rect x="181" y="187" width="128" height="128" fill="#fff"/>
+  <g fill="#000">
+    <path d="M205 204H299V212C299 223 292 230 280 229L228 212C216 208 205 216 205 230V267C187 249 186 224 205 204Z"/>
+    <path d="M285 235C304 253 304 279 286 298H191V290C191 279 200 272 212 274L263 291C275 295 285 286 285 273Z"/>
+  </g>
 </svg>

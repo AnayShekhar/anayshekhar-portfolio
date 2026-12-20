@@ -1,244 +1,123 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <!-- Google tag -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Anay Shekhar is a student exploring machine learning, representation, and prediction through research and engineering projects.">
+  <meta name="theme-color" content="#ffffff">
+  <title>Anay Shekhar</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=original">
+  <link rel="preload" href="assets/fonts/dm-sans-regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="style.css">
   <script async src="https://www.googletagmanager.com/gtm.js?id=G-VF605EBY79"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
   </script>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Anay Shekhar — 15, building intelligence. Projects and interests in machine learning.">
-  <meta name="theme-color" content="#f4f5f6">
-  <title>anay shekhar</title>
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <script>
-    (() => {
-      const connection = navigator.connection;
-      const lightweight = window.matchMedia('(max-width: 700px), (pointer: coarse), (prefers-reduced-motion: reduce)').matches
-        || connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType || '');
-      if (lightweight) document.documentElement.classList.add('lite-mode');
-    })();
-  </script>
-  <link rel="stylesheet" href="style.css">
-  <script defer src="motion-loader.js"></script>
+  <script type="module" src="script.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
-    <a class="wordmark" href="#home" aria-label="Anay Shekhar, home"><svg class="pixel-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0h8v8H0zm16 0h8v8h-8zM8 8h8v8H8zM0 16h8v8H0zm16 0h8v8h-8z"/></svg><span>anay shekhar</span></a>
-    <nav aria-label="Main navigation">
-      <a href="#about"><span data-anm-dual-scramble data-anm-trigger="hover" data-anm-duration="0.3">about</span></a>
-      <a href="#projects"><span data-anm-dual-scramble data-anm-trigger="hover" data-anm-duration="0.3">projects</span></a>
-      <a href="#contact"><span data-anm-dual-scramble data-anm-trigger="hover" data-anm-duration="0.3">contact</span></a>
-    </nav>
+    <div class="header-inner wrap">
+      <a class="wordmark" href="#about">Anay Shekhar</a>
+    </div>
   </header>
 
-  <main id="main">
-    <div class="intro-sequence" id="home">
-      <div class="intro-stage">
-        <section class="hero" aria-labelledby="hero-title">
-          <div class="hero-art" role="img" aria-label="Alpine mountains and wildflowers, with an animated ASCII character overlay">
-            <div class="hero-fallback" aria-hidden="true"></div>
-            <div class="asov_container" data-anm-ascii-overlay data-anm-image="assets/mountain.avif" data-anm-coverage="full" data-anm-cell-size="7" data-anm-glyphs="1,x,0,.,*,+,#" data-anm-thresh-low="0.25" data-anm-thresh-high="0.75" data-anm-whitening="0.85" data-anm-opacity="0.64" data-anm-dark-opacity="0.72" data-anm-jitter="0.25" data-anm-reshuffle-rate="0.5" data-anm-char-gap="0.18" data-anm-scroll="false" aria-hidden="true"></div>
-          </div>
-          <div class="hero-copy">
-            <h1 id="hero-title"><span class="hero-line">Anay</span><span class="hero-line">Shekhar<span class="name-period">.</span></span></h1>
-            <p class="hero-tagline">15, building<br> <span data-anm-dual-scramble data-anm-trigger="load, hover" data-anm-duration="0.65">intelligence</span></p>
-          </div>
-        </section>
-
-        <section class="about-panel dark-section" id="about" aria-labelledby="about-title">
-          <div class="about-inner">
-            <div class="section-kicker"><h2 class="eyebrow" id="about-title" data-anm-dual-scramble data-anm-trigger="scroll, hover">about</h2></div>
-            <p class="about-statement">i'm a sophomore in high school interested in <span>machine learning,</span> especially how models represent their surroundings and predict what might happen next.</p>
-            <div class="now-block">
-              <h2 class="eyebrow" id="now-title" data-anm-dual-scramble data-anm-trigger="scroll, hover">now</h2>
-              <ul aria-labelledby="now-title" class="interest-grid">
-                <li><span class="interest-icon" aria-hidden="true">[ + ]</span>how models represent objects, space, and motion</li>
-                <li><span class="interest-icon" aria-hidden="true">[ ~ ]</span>how they learn the way an environment changes over time</li>
-                <li><span class="interest-icon" aria-hidden="true">[ * ]</span>how those representations can support prediction and decision-making</li>
-              </ul>
-            </div>
-          </div>
-        </section>
-        <canvas class="wipe-pixels" aria-hidden="true"></canvas>
+  <main id="main" tabindex="-1">
+    <section class="scene wrap" id="about" aria-labelledby="about-title">
+      <div class="scene-copy about-copy">
+        <h1 class="visually-hidden" id="about-title" tabindex="-1">Anay Shekhar</h1>
+        <p class="intro">I’m a high school sophomore trying to understand how machine learning models represent the world and make predictions.</p>
+        <details class="research" id="future">
+          <summary>Research interests</summary>
+          <ul>
+            <li>How models represent objects, space, and motion.</li>
+            <li>How environments change over time.</li>
+            <li>How perception, memory, and action connect.</li>
+          </ul>
+          <p>I read research and build small experiments to see how these ideas generalize to new situations.</p>
+        </details>
       </div>
+    </section>
+
+    <section class="scene wrap" id="projects" aria-labelledby="projects-title">
+      <div class="scene-copy projects-copy">
+        <div id="project-index">
+          <h2 id="projects-title" tabindex="-1">Projects</h2>
+          <ol class="project-list">
+            <li><a class="project-row" href="#orit"><strong>orit</strong><small>Market simulation</small><span class="row-arrow" aria-hidden="true">→</span></a></li>
+            <li><a class="project-row" href="#felix"><strong>felix</strong><small>Computer-use agents</small><span class="row-arrow" aria-hidden="true">→</span></a></li>
+            <li><a class="project-row" href="#fern-ai"><strong>fern.ai</strong><small>Hospital bill auditing</small><span class="row-arrow" aria-hidden="true">→</span></a></li>
+            <li><a class="project-row" href="#pokepy"><strong>pokepy</strong><small>Language modeling</small><span class="row-arrow" aria-hidden="true">→</span></a></li>
+          </ol>
+        </div>
+
+        <article class="project-detail" id="orit" data-field="3" aria-labelledby="orit-title">
+          <a class="detail-back" href="#projects"><span aria-hidden="true">←</span> All projects</a>
+          <h3 id="orit-title" tabindex="-1">orit</h3>
+          <p class="detail-area">Market simulation / Exa</p>
+          <p class="intro">An autonomous company that simulates how products might perform in the market, built for e-commerce and local businesses.</p>
+          <dl class="award">
+            <dt>Best Use of Exa <span>· $1,000</span></dt>
+            <dd>Zero Human Company Hackathon, NYC · Terac<br><time datetime="2026-10">October 2026</time></dd>
+          </dl>
+          <a class="project-link" href="https://orit.dev" target="_blank" rel="noopener noreferrer">Visit orit <span aria-hidden="true">↗</span></a>
+        </article>
+
+        <article class="project-detail" id="felix" data-field="4" aria-labelledby="felix-title">
+          <a class="detail-back" href="#projects"><span aria-hidden="true">←</span> All projects</a>
+          <h3 id="felix-title" tabindex="-1">felix</h3>
+          <p class="detail-area">Multi-agent systems / Computer vision</p>
+          <p class="intro">A multi-agent system that combines instructions in natural language with computer vision to carry out actions on a computer.</p>
+          <dl class="award">
+            <dt>Best Use of GCP <span>· $50</span></dt>
+            <dd>TillyHacks<br><time datetime="2026-06">June 2026</time></dd>
+          </dl>
+          <a class="project-link" href="https://github.com/AnayShekhar/felix" target="_blank" rel="noopener noreferrer">View repository <span aria-hidden="true">↗</span></a>
+        </article>
+
+        <article class="project-detail" id="fern-ai" data-field="5" aria-labelledby="fern-title">
+          <a class="detail-back" href="#projects"><span aria-hidden="true">←</span> All projects</a>
+          <h3 id="fern-title" tabindex="-1">fern.ai</h3>
+          <p class="detail-area">Retrieval-augmented generation / CMS data</p>
+          <p class="intro">A hospital bill auditor that reads photos and PDFs, extracts medical codes and prices, and checks them against CMS data. It flags suspicious charges and drafts a dispute letter.</p>
+          <dl class="award">
+            <dt>Best Mobile Hack <span>· ~$120</span></dt>
+            <dd>HackTJ<br><time datetime="2026-03">March 2026</time></dd>
+          </dl>
+          <a class="project-link" href="https://github.com/AnayShekhar/hacktjwinner" target="_blank" rel="noopener noreferrer">View repository <span aria-hidden="true">↗</span></a>
+        </article>
+
+        <article class="project-detail" id="pokepy" data-field="6" aria-labelledby="pokepy-title">
+          <a class="detail-back" href="#projects"><span aria-hidden="true">←</span> All projects</a>
+          <h3 id="pokepy-title" tabindex="-1">pokepy</h3>
+          <p class="detail-area">Language modeling / NumPy</p>
+          <p class="intro">A small language model that generates Pokémon names. I wrote the forward and backward passes in NumPy to learn about weight initialization, activation stability, and gradient flow.</p>
+          <a class="project-link" href="https://github.com/AnayShekhar/pokepy" target="_blank" rel="noopener noreferrer">View repository <span aria-hidden="true">↗</span></a>
+        </article>
+      </div>
+    </section>
+
+    <section class="scene wrap" id="contact" aria-labelledby="contact-title">
+      <div class="scene-copy">
+        <h2 id="contact-title" tabindex="-1">Contact</h2>
+        <ul class="contact-list">
+          <li class="contact-email"><a href="mailto:anay.shekhar10@gmail.com">anay.shekhar10@gmail.com</a></li>
+          <li><a href="https://github.com/AnayShekhar" target="_blank" rel="noopener noreferrer">GitHub <span class="row-arrow" aria-hidden="true">↗</span></a></li>
+          <li><a href="https://linkedin.com/in/AnayShekhar" target="_blank" rel="noopener noreferrer">LinkedIn <span class="row-arrow" aria-hidden="true">↗</span></a></li>
+          <li><a href="https://www.instagram.com/aiwithanay/" target="_blank" rel="noopener noreferrer">Instagram <span class="row-arrow" aria-hidden="true">↗</span></a></li>
+          <li><a href="https://x.com/anayshekharr" target="_blank" rel="noopener noreferrer">X <span class="row-arrow" aria-hidden="true">↗</span></a></li>
+        </ul>
+      </div>
+    </section>
+
+    <div id="field" aria-hidden="true">
+      <canvas id="home-grain"></canvas>
+      <canvas id="project-grain"></canvas>
     </div>
-
-    <section class="projects-section light-section content-section" id="projects" aria-labelledby="projects-title">
-      <div class="section-heading reveal"><div><h2 id="projects-title" data-anm-dual-scramble data-anm-trigger="scroll, hover">projects<span class="heading-period">.</span></h2></div></div>
-      <div class="projects-list">
-        <article class="project reveal">
-          <div class="project-visual" aria-hidden="true"><pre class="ascii-symbol ascii-orbit" data-ascii="orbit">
-
-
-
-
-
-
-
-                                    =
-                             x%xxxxoo==+++;;.......    o@o
-                          xxxooooooooooooo===+;......:::..
-                        ooxx%%%%%%%%%%xxxoo==+;:,   ......:..
-                      o%%%#####%%%%xxxoo==++;;::,,.      ...:.
-                   ..xxxxxxxxxxxoooooo=====++++;;::,       ..:.
-                 ...+=oooxxxxxxxxxxxxxxxoooo==++;:,..       .:.
-               ..:..=xx%%%%%%%%%%%xxxxoo==+++;::,....      .::.
-             ..:..  oxxxxxxxxooooo====++++;;;:::,,,..      .:..
-           ...:.   ;+======oooooooo=======++++;;::,,..   .:...
-          ..:.      +==ooooxxxxxxooooo===++;;::,.....  ..:..
-          .:..      ==ooooooo=====+++;;;:::,,,........::...
-          .:.       ;;;++++++++;;;;;;;;;:::::,,,,,..:...
-          .::.       ,:;;;++++++++++++;;;:::,,...:....
-           .:...      ,;;++++++;;;;:::,,....::.....
-            ..::.....   ,,,,,,,,,,.....:..:....,,
-               ..:::...............:::...,,,,..
-                      .........,,,,,........
-                                    .
-
-
-
-
-
-
-</pre></div>
-          <div class="project-info"><h3><a href="https://orit.dev" target="_blank" rel="noopener noreferrer"><span data-anm-dual-scramble data-anm-trigger="hover" data-anm-duration="0.4">orit</span></a></h3><p>an autonomous company that simulates product performance in the market, built for ecommerce and local companies. won best use of exa at the zero human company hackathon in nyc.</p></div>
-        </article>
-        <article class="project reveal">
-          <div class="project-visual" aria-hidden="true"><pre class="ascii-symbol ascii-cursor" data-ascii="cursor">
-
-
-
-
-                           ++
-                           +#++
-                           +###++
-                           +###+:++
-                           +###::+:++
-                           +###:+::+:++
-                           +###+::+::+:++
-                           +###::+::+::+:+++
-                           +###:+::+::+::+:+++
-                           +###+::+::+::+::+:+++
-                           +###::+::+::+::+::+:+++
-                           +###:+::+::+::+::+::+:+++
-                           +###+::+::+::+::+::+::+:+++
-                           +###::+::+::+:++++++++++++++
-                           +###:+::+::+::++
-                           +###+::+::+::+:++
-                           +###::+:++::+::++
-                           +###:+++++:+::+::+
-                           +###+++  ++::+::+:+
-                           +##++     +:+::+::++
-                           +++        +::+::+:++
-                           ++          +#######+
-                                       ++#######+
-                                        ++#######+
-                                         +#####++
-                                          +##++
-                                           ++
-
-</pre></div>
-          <div class="project-info"><h3><a href="https://github.com/AnayShekhar/felix" target="_blank" rel="noopener noreferrer"><span data-anm-dual-scramble data-anm-trigger="hover" data-anm-duration="0.4">felix</span></a></h3><p>a multi-agent system converting natural language and computer vision into real-world computer actions. won best use of gcp at tillyhacks.</p></div>
-        </article>
-        <article class="project reveal">
-          <div class="project-visual" aria-hidden="true"><pre class="ascii-symbol ascii-leaf" data-ascii="leaf">
-
-
-
-
-                        /////
-                       \://++++../
-                       \:://+++++++..
-                      \:::://+++++++++..
-                      .::::\//++////+++++..
-                      .:::\\://++++++++////..
-                     .::::\::://+++++++++++++.
-                     .:::\:::::///++++++++++++.
-                     .::\\::::\\//+++////++++++.
-                     .::\:::::\:://+++++++++////.
-                     .:\:::::\:::://++++++++++++..
-                     .\:::::\\::::\/////+++++++++.
-                      \:::::\:::::\:/+++++/////++.
-                      .::::\:::::\:::/+++++++++++/
-                       .::\:::::\\::://++++++++++.
-                        .:\:::::\::::://+////++++.
-                         \:::::\:::::\://+++++++//
-                          ..::\\::::\\:://+++++++.
-                            ..\:::::\::::///+++++
-                               .:::\:::::\//++///
-                                 .\\::::\\://+++.
-                                     ..:\::://+.
-                                         ...://
-                                              //
-                                               /
-                                                /
-                                                 /
-                                                  /
-</pre></div>
-          <div class="project-info"><h3><a href="https://github.com/AnayShekhar/hacktjwinner" target="_blank" rel="noopener noreferrer"><span data-anm-dual-scramble data-anm-trigger="hover" data-anm-duration="0.4">fern.ai</span></a></h3><p>a hospital bill auditing app built at hacktj, where it won best mobile hack. it accepts photos and pdfs, extracts medical codes and prices, checks them against cms data using rag, flags suspicious charges, and drafts a dispute letter.</p></div>
-        </article>
-        <article class="project reveal">
-          <div class="project-visual" aria-hidden="true"><pre class="ascii-symbol ascii-network" data-ascii="network">
-
-                                 ooooooo
-                                 o.. ..o
-                          .......ooooooo..
-           @@@@@@@........      ....  .   ....
-           @  +..@.            ....    .      ....
-           @@@@@@@..         .. ..      .        ....
-               .... ....   ..  ..        .           ..ooooooo
-                ....    ....  ..          .            o..   o
-                 .. ..  .. ....            .    .......ooooooo
-                  .. ...    .. ..ooooooo........      ...
-                   ......  ..    o.. ..o.    .      .. .
-                   ..   ... .....ooooooo      .   ... .
-                 ..  . ......    ..    ..      ....  .
-           @@@@@@@.....  . ..  ..        ..    ..   .
-           @  *..@     ..   ....          .....  . .
-           @@@@@@@.... ..   ....           ...    .
-                 ..  .......   ..        ..   .. . .
-                  .. .   .....   ..    ...     ...  .
-                    .. .. ..  ...ooooooo      .. ..  .
-                   .  ..   ..    o.. ..o     ..    .. .
-                  . .. ..   .....ooooooo......       ...
-                 ....    ......            ........   ...
-                ...  .......  ..          ..      .....ooooooo
-           @@@@@@@....      .. .         ..            o..   o
-           @  +..@           .. .       ..          ...ooooooo
-           @@@@@@@.....        ...     ..       ....
-                       ......    ..   ..   .....
-                            .....ooooooo....
-                                 o.. ..o
-                                 ooooooo
-
-</pre></div>
-          <div class="project-info"><h3><a href="https://github.com/AnayShekhar/pokepy" target="_blank" rel="noopener noreferrer"><span data-anm-dual-scramble data-anm-trigger="hover" data-anm-duration="0.4">pokepy</span></a></h3><p>a small language model written from scratch in numpy to generate pokémon names. i implemented the forward and backward passes without ml frameworks to learn about weight initialization, activation stability, and gradient flow.</p></div>
-        </article>
-      </div>
-    </section>
-
-    <section class="awards-section content-section light-section" id="awards" aria-labelledby="awards-title">
-      <div class="section-heading reveal"><div><h2 id="awards-title" data-anm-dual-scramble data-anm-trigger="scroll, hover">awards.</h2></div></div>
-      <ol class="awards-list">
-        <li class="award reveal"><time class="eyebrow" datetime="2026-10">oct 2026</time><div><h3>best use of exa <span>· $1,000</span></h3><p>zero human company hackathon nyc · issued by terac</p><p>built orit, a fully autonomous company that simulates product performance in the market.</p></div><span class="award-symbol" aria-hidden="true">✳</span></li>
-        <li class="award reveal"><time class="eyebrow" datetime="2026-06">jun 2026</time><div><h3>best use of gcp <span>· $50</span></h3><p>tillyhacks · issued by tillyhacks</p><p>built felix, a multi-agent system for real-world computer actions.</p></div><span class="award-symbol" aria-hidden="true">✳</span></li>
-        <li class="award reveal"><time class="eyebrow" datetime="2026-03">mar 2026</time><div><h3>best mobile hack <span>· ~$120</span></h3><p>hacktj · issued by hacktj</p><p>built fern.ai, an ai hospital bill auditor.</p></div><span class="award-symbol" aria-hidden="true">✳</span></li>
-      </ol>
-    </section>
-
-    <section class="future-section dark-section content-section" id="future" aria-labelledby="future-title">
-
-      <div class="future-layout reveal"><div><h2 id="future-title" data-anm-dual-scramble data-anm-trigger="scroll, hover">future.</h2></div><div class="future-copy"><p class="future-intro">i want to keep<br> learning by:</p><ul><li>studying how models connect perception, memory, and action</li><li>understanding how learned representations generalize to new situations</li><li>reading existing work and testing ideas through small projects</li></ul></div></div>
-    </section>
   </main>
 
-  <footer class="site-footer dark-section" id="contact">
-    <div class="footer-bottom"><a class="wordmark" href="#home"><svg class="pixel-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M0 0h8v8H0zm16 0h8v8h-8zM8 8h8v8H8zM0 16h8v8H0zm16 0h8v8h-8z"/></svg><span>anay shekhar</span></a><nav aria-label="Find me online"><a href="https://github.com/AnayShekhar" target="_blank" rel="noopener noreferrer">github</a><a href="https://linkedin.com/in/AnayShekhar" target="_blank" rel="noopener noreferrer">linkedin</a><a href="https://www.instagram.com/aiwithanay/" target="_blank" rel="noopener noreferrer">instagram</a><a href="mailto:anay.shekhar10@gmail.com">email</a></nav><a class="back-to-top eyebrow" href="#home">back to top</a></div>
-  </footer>
 </body>
 </html>
