@@ -1,13 +1,13 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Anay Shekhar is a student exploring machine learning, representation, and prediction through research and engineering projects.">
   <meta name="theme-color" content="#ffffff">
   <title>Anay Shekhar</title>
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=original">
-  <link rel="preload" href="assets/fonts/dm-sans-regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preload" href="assets/fonts/inter-variable-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script async src="https://www.googletagmanager.com/gtm.js?id=G-VF605EBY79"></script>
   <script>
@@ -20,104 +20,190 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
-    <div class="header-inner wrap">
-      <a class="wordmark" href="#about">Anay Shekhar</a>
+    <div class="site-bar">
+      <a class="wordmark" href="#about" data-section>Anay Shekhar</a>
+      <nav aria-label="Main navigation">
+        <a href="#projects" data-section>Collection</a>
+        <a href="#contact" data-section>Contact</a>
+      </nav>
     </div>
   </header>
 
   <main id="main" tabindex="-1">
-    <section class="scene wrap" id="about" aria-labelledby="about-title">
-      <div class="scene-copy about-copy">
-        <h1 class="visually-hidden" id="about-title" tabindex="-1">Anay Shekhar</h1>
-        <p class="intro">I’m a high school sophomore trying to understand how machine learning models represent the world and make predictions.</p>
-        <details class="research" id="future">
-          <summary>Research interests</summary>
+    <section class="deck" id="about" aria-labelledby="site-title">
+      <h1 id="site-title" class="visually-hidden">Anay Shekhar</h1>
+      <span id="projects" class="collection-anchor" aria-hidden="true"></span>
+      <div class="deck-stage" role="group" aria-label="Card collection" data-active="0">
+        <div class="deck-display">
+          <ul class="card-stack" aria-label="Collectible cards">
+            <li class="card-slot">
+              <a class="card-link interactive-card" href="#profile" data-foil="silver" data-name="Anay Shekhar">
+                <span class="card-face">
+                  <img src="assets/cards/anay.webp" srcset="assets/cards/anay-432.webp 432w, assets/cards/anay.webp 864w"
+                    sizes="(max-width: 600px) 72vw, 360px" width="864" height="1152" fetchpriority="high"
+                    alt="Anay Shekhar, personal card" draggable="false">
+                </span>
+              </a>
+            </li>
+            <li class="card-slot">
+              <a class="card-link interactive-card" href="#fern-ai" data-foil="botanical" data-name="Fern.ai">
+                <span class="card-face">
+                  <img src="assets/cards/fern.webp" srcset="assets/cards/fern-432.webp 432w, assets/cards/fern.webp 864w"
+                    sizes="(max-width: 600px) 72vw, 360px" width="864" height="1152" alt="Fern.ai, stained-glass fern card"
+                    loading="lazy" decoding="async" draggable="false">
+                </span>
+              </a>
+            </li>
+            <li class="card-slot">
+              <a class="card-link interactive-card" href="#felix" data-foil="electric" data-name="Felix">
+                <span class="card-face">
+                  <img src="assets/cards/felix.webp" srcset="assets/cards/felix-432.webp 432w, assets/cards/felix.webp 864w"
+                    sizes="(max-width: 600px) 72vw, 360px" width="864" height="1152" alt="Felix, lightning and phone card"
+                    loading="lazy" decoding="async" draggable="false">
+                </span>
+              </a>
+            </li>
+            <li class="card-slot">
+              <a class="card-link interactive-card" href="#orit" data-foil="metal" data-name="Orit">
+                <span class="card-face">
+                  <img src="assets/cards/orit.webp" srcset="assets/cards/orit-432.webp 432w, assets/cards/orit.webp 864w"
+                    sizes="(max-width: 600px) 72vw, 360px" width="864" height="1152" alt="Orit, metallic cityscape card"
+                    loading="lazy" decoding="async" draggable="false">
+                </span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="stage-controls">
+          <a class="contact-cue" href="#contact" data-section hidden>
+            <span>Continue to contact</span>
+            <span class="arrow arrow-down" aria-hidden="true"></span>
+          </a>
+        </div>
+        <p class="deck-status visually-hidden" role="status"></p>
+      </div>
+    </section>
+
+    <section class="entries" aria-label="Card details">
+      <article class="entry" id="profile" aria-labelledby="profile-title">
+        <h2 id="profile-title">Anay Shekhar</h2>
+        <p class="entry-lead">I’m a high school sophomore trying to understand how machine learning models represent the world and make predictions.</p>
+        <div class="entry-section" id="future">
+          <h3>Research interests</h3>
           <ul>
             <li>How models represent objects, space, and motion.</li>
             <li>How environments change over time.</li>
             <li>How perception, memory, and action connect.</li>
           </ul>
           <p>I read research and build small experiments to see how these ideas generalize to new situations.</p>
-        </details>
-      </div>
-    </section>
-
-    <section class="scene wrap" id="projects" aria-labelledby="projects-title">
-      <div class="scene-copy projects-copy">
-        <div id="project-index">
-          <h2 id="projects-title" tabindex="-1">Projects</h2>
-          <ol class="project-list">
-            <li><a class="project-row" href="#orit"><strong>orit</strong><small>Market simulation</small><span class="row-arrow" aria-hidden="true">→</span></a></li>
-            <li><a class="project-row" href="#felix"><strong>felix</strong><small>Computer-use agents</small><span class="row-arrow" aria-hidden="true">→</span></a></li>
-            <li><a class="project-row" href="#fern-ai"><strong>fern.ai</strong><small>Hospital bill auditing</small><span class="row-arrow" aria-hidden="true">→</span></a></li>
-            <li><a class="project-row" href="#pokepy"><strong>pokepy</strong><small>Language modeling</small><span class="row-arrow" aria-hidden="true">→</span></a></li>
-          </ol>
         </div>
+      </article>
 
-        <article class="project-detail" id="orit" data-field="3" aria-labelledby="orit-title">
-          <a class="detail-back" href="#projects"><span aria-hidden="true">←</span> All projects</a>
-          <h3 id="orit-title" tabindex="-1">orit</h3>
-          <p class="detail-area">Market simulation / Exa</p>
-          <p class="intro">An autonomous company that simulates how products might perform in the market, built for e-commerce and local businesses.</p>
-          <dl class="award">
-            <dt>Best Use of Exa <span>· $1,000</span></dt>
-            <dd>Zero Human Company Hackathon, NYC · Terac<br><time datetime="2026-10">October 2026</time></dd>
-          </dl>
-          <a class="project-link" href="https://orit.dev" target="_blank" rel="noopener noreferrer">Visit orit <span aria-hidden="true">↗</span></a>
-        </article>
+      <article class="entry" id="fern-ai" aria-labelledby="fern-title">
+        <h2 id="fern-title">Fern.ai</h2>
+        <p class="entry-lead">A hospital bill auditor that flags suspicious charges and drafts a dispute letter.</p>
+        <div class="entry-section">
+          <h3>Approach</h3>
+          <p>Fern uses Groq vision to read line items from photos and PDFs, then checks procedure codes and prices against CMS data using retrieval-augmented generation.</p>
+        </div>
+        <div class="entry-section">
+          <h3>Recognition</h3>
+          <p>Best Mobile Hack · ~$120<br><span class="muted">HackTJ · March 2026</span></p>
+        </div>
+        <div class="entry-links">
+          <a href="https://github.com/AnayShekhar/hacktjwinner" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
 
-        <article class="project-detail" id="felix" data-field="4" aria-labelledby="felix-title">
-          <a class="detail-back" href="#projects"><span aria-hidden="true">←</span> All projects</a>
-          <h3 id="felix-title" tabindex="-1">felix</h3>
-          <p class="detail-area">Multi-agent systems / Computer vision</p>
-          <p class="intro">A multi-agent system that combines instructions in natural language with computer vision to carry out actions on a computer.</p>
-          <dl class="award">
-            <dt>Best Use of GCP <span>· $50</span></dt>
-            <dd>TillyHacks<br><time datetime="2026-06">June 2026</time></dd>
-          </dl>
-          <a class="project-link" href="https://github.com/AnayShekhar/felix" target="_blank" rel="noopener noreferrer">View repository <span aria-hidden="true">↗</span></a>
-        </article>
+      <article class="entry" id="felix" aria-labelledby="felix-title">
+        <h2 id="felix-title">Felix</h2>
+        <p class="entry-lead">A multimodal assistant that turns photos and voice instructions into actions in Google Workspace.</p>
+        <div class="entry-section">
+          <h3>Approach</h3>
+          <p>Gemini interprets the image and voice input. Agents running on Google Cloud plan and carry out tasks in apps such as Docs and Calendar.</p>
+        </div>
+        <div class="entry-section">
+          <h3>Recognition</h3>
+          <p>Best Use of GCP · $50<br><span class="muted">TillyHacks · June 2026</span></p>
+        </div>
+        <div class="entry-links">
+          <a href="https://github.com/AnayShekhar/felix" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+          <a href="https://devpost.com/software/felix-tebdov" target="_blank" rel="noopener noreferrer">Devpost <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
 
-        <article class="project-detail" id="fern-ai" data-field="5" aria-labelledby="fern-title">
-          <a class="detail-back" href="#projects"><span aria-hidden="true">←</span> All projects</a>
-          <h3 id="fern-title" tabindex="-1">fern.ai</h3>
-          <p class="detail-area">Retrieval-augmented generation / CMS data</p>
-          <p class="intro">A hospital bill auditor that reads photos and PDFs, extracts medical codes and prices, and checks them against CMS data. It flags suspicious charges and drafts a dispute letter.</p>
-          <dl class="award">
-            <dt>Best Mobile Hack <span>· ~$120</span></dt>
-            <dd>HackTJ<br><time datetime="2026-03">March 2026</time></dd>
-          </dl>
-          <a class="project-link" href="https://github.com/AnayShekhar/hacktjwinner" target="_blank" rel="noopener noreferrer">View repository <span aria-hidden="true">↗</span></a>
-        </article>
+      <article class="entry" id="orit" aria-labelledby="orit-title">
+        <h2 id="orit-title">Orit</h2>
+        <p class="entry-lead">An autonomous company that simulates how products might perform in the market, built for e-commerce and local businesses.</p>
+        <div class="entry-section">
+          <h3>Approach</h3>
+          <p>The hackathon build used Exa for market research. Orit now combines AI research with feedback from real people to compare product ideas before launch.</p>
+        </div>
+        <div class="entry-section">
+          <h3>Recognition</h3>
+          <p>Best Use of Exa · $1,000<br><span class="muted">Zero Human Company Hackathon, NYC · Terac · October 2026</span></p>
+        </div>
+        <div class="entry-links">
+          <a href="https://orit.dev" target="_blank" rel="noopener noreferrer">Live site <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
 
-        <article class="project-detail" id="pokepy" data-field="6" aria-labelledby="pokepy-title">
-          <a class="detail-back" href="#projects"><span aria-hidden="true">←</span> All projects</a>
-          <h3 id="pokepy-title" tabindex="-1">pokepy</h3>
-          <p class="detail-area">Language modeling / NumPy</p>
-          <p class="intro">A small language model that generates Pokémon names. I wrote the forward and backward passes in NumPy to learn about weight initialization, activation stability, and gradient flow.</p>
-          <a class="project-link" href="https://github.com/AnayShekhar/pokepy" target="_blank" rel="noopener noreferrer">View repository <span aria-hidden="true">↗</span></a>
-        </article>
-      </div>
+      <article class="entry" id="pokepy" aria-labelledby="pokepy-title">
+        <h2 id="pokepy-title">Pokepy</h2>
+        <p class="entry-lead">A small language model that generates Pokémon names.</p>
+        <div class="entry-section">
+          <h3>Approach</h3>
+          <p>I wrote the forward and backward passes in NumPy to learn about weight initialization, activation stability, and gradient flow.</p>
+        </div>
+        <div class="entry-links">
+          <a href="https://github.com/AnayShekhar/pokepy#demo" target="_blank" rel="noopener noreferrer">Demo <span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/AnayShekhar/pokepy" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
     </section>
 
-    <section class="scene wrap" id="contact" aria-labelledby="contact-title">
-      <div class="scene-copy">
-        <h2 id="contact-title" tabindex="-1">Contact</h2>
-        <ul class="contact-list">
-          <li class="contact-email"><a href="mailto:anay.shekhar10@gmail.com">anay.shekhar10@gmail.com</a></li>
-          <li><a href="https://github.com/AnayShekhar" target="_blank" rel="noopener noreferrer">GitHub <span class="row-arrow" aria-hidden="true">↗</span></a></li>
-          <li><a href="https://linkedin.com/in/AnayShekhar" target="_blank" rel="noopener noreferrer">LinkedIn <span class="row-arrow" aria-hidden="true">↗</span></a></li>
-          <li><a href="https://www.instagram.com/aiwithanay/" target="_blank" rel="noopener noreferrer">Instagram <span class="row-arrow" aria-hidden="true">↗</span></a></li>
-          <li><a href="https://x.com/anayshekhr" target="_blank" rel="noopener noreferrer">X <span class="row-arrow" aria-hidden="true">↗</span></a></li>
-        </ul>
+    <section class="contact" id="contact" aria-labelledby="contact-title">
+      <div class="contact-inner">
+        <div class="contact-copy">
+          <h2 id="contact-title" tabindex="-1">Contact</h2>
+          <ul class="contact-links" role="list">
+            <li>
+              <a href="mailto:anay.shekhar10@gmail.com" aria-label="Email Anay Shekhar" title="Email">
+                <svg aria-hidden="true"><use href="assets/contact-icons.svg#mail"></use></svg>
+              </a>
+            </li>
+            <li>
+              <a href="https://github.com/AnayShekhar" aria-label="GitHub" title="GitHub" target="_blank" rel="noopener noreferrer">
+                <svg aria-hidden="true"><use href="assets/contact-icons.svg#github"></use></svg>
+              </a>
+            </li>
+            <li>
+              <a href="https://linkedin.com/in/AnayShekhar" aria-label="LinkedIn" title="LinkedIn" target="_blank" rel="noopener noreferrer">
+                <svg aria-hidden="true"><use href="assets/contact-icons.svg#linkedin"></use></svg>
+              </a>
+            </li>
+            <li>
+              <a href="https://x.com/anayshekharr" aria-label="X" title="X" target="_blank" rel="noopener noreferrer">
+                <svg aria-hidden="true"><use href="assets/contact-icons.svg#x"></use></svg>
+              </a>
+            </li>
+          </ul>
+        </div>
       </div>
     </section>
-
-    <div id="field" aria-hidden="true">
-      <canvas id="home-grain"></canvas>
-      <canvas id="project-grain"></canvas>
-    </div>
   </main>
 
+  <dialog class="inspection">
+    <div class="inspection-shell">
+      <button class="inspection-close" type="button" aria-label="Close inspection" autofocus>
+        <span aria-hidden="true"></span>
+      </button>
+      <div class="inspection-content">
+        <div class="inspection-art"></div>
+        <div class="inspection-copy"></div>
+      </div>
+    </div>
+  </dialog>
 </body>
 </html>

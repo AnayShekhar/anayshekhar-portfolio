@@ -1,6 +1,6 @@
 # Anay Shekhar
 
-A static personal website built with HTML, CSS, WebGL, and Canvas 2D. About, Projects, and Contact are arranged in a continuous scroll, with direct links to each project.
+A static portfolio built around Anay’s collectible cards. Serve the repository as a static site. No build or package installation is required.
 
 ## Preview
 
@@ -8,10 +8,10 @@ A static personal website built with HTML, CSS, WebGL, and Canvas 2D. About, Pro
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open [localhost:8000](http://127.0.0.1:8000). Serve the repository as a static site. No build or package installation is required.
+Open [localhost:8000](http://127.0.0.1:8000).
 
 ## Interaction
 
-Scroll through the site and click a project to read more. Escape returns an open project to the index. The biography, project descriptions, awards, and links are rendered in HTML and are accessible with JavaScript disabled.
+Scroll, swipe a card horizontally, or use the left and right arrow keys to move through the collection. Select a card to inspect it. Escape, the close button, and the surrounding canvas all dismiss inspection.
 
-`script.js` tracks the visible section and text bounds during native desktop scrolling. `grain-field.js` renders flowing monochrome grain with pointer trails and click dispersal, with a Canvas 2D fallback in `pixel-field.js`. Mobile loads the text and project navigation without the artwork modules. The desktop renderers pause in background tabs and skip animated motion when reduced motion or Save-Data is enabled.
+Card art is served as responsive WebP in `assets/cards/`. `card.js` handles tilt, press, and foil effects. `deck.js` maps native scroll position to the spring-driven stack. Project descriptions and links live in `index.html`, and their original bookmarks continue to work. The project descriptions are accessible without JavaScript.

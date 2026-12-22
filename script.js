@@ -1,249 +1,251 @@
-const motion = matchMedia('(prefers-reduced-motion: reduce)');
-const staticLayout = matchMedia('(max-width: 720px), (pointer: coarse)');
-const scenes = ['about', 'projects', 'contact'].map(id => document.getElementById(id));
-const copies = scenes.map(scene => scene.querySelector('.scene-copy'));
-const header = document.querySelector('.site-header');
-const index = document.getElementById('project-index');
-const projectLinks = Array.from(index.querySelectorAll('.project-row'));
-const details = projectLinks.map(link => document.querySelector(link.hash));
-const homeCanvas = document.getElementById('home-grain');
-let grain;
-let field;
-let loadingArtwork;
+import { InteractiveCard, reducedMotion } from './card.js';
+import { CardDeck } from './deck.js';
 
-let active = -1;
-let open = null;
-let preview = null;
-let historyFrame = 0;
-let frame = 0;
-let lastScroll = -Infinity;
+const root = document.documentElement;
+const dialog = document.querySelector('.inspection');
+const section = document.querySelector('.deck');
+const projects = new Map([...document.querySelectorAll('.entry')].map(entry => [entry.id, entry]));
+const hash = () => location.hash.slice(1);
+const aliases = { home: 'about', awards: 'projects', future: 'profile' };
 
-document.documentElement.classList.add('enhanced');
-history.scrollRestoration = 'manual';
-
-const clamp = (value) => Math.min(1, Math.max(0, value));
-const route = () => location.hash.slice(1) || 'about';
-
-function boundaryProgress(top, center, range) {
-  const progress = clamp(.5 + (center - top) / (2 * range));
-  return progress * progress * (3 - 2 * progress);
+function transformBetween(from, to) {
+  return `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`;
 }
 
-function update() {
-  cancelAnimationFrame(frame);
-  frame = 0;
-  if (staticLayout.matches || !field) return;
-  const top = header.offsetHeight;
-  const height = Math.max(1, innerHeight - top);
-  const center = top + height / 2;
-  const range = Math.min(height * .31, 210);
-  const intoProjects = boundaryProgress(scenes[1].getBoundingClientRect().top, center, range);
-  const intoContact = boundaryProgress(scenes[2].getBoundingClientRect().top, center, range);
-  active = intoContact >= .5 ? 2 : (intoProjects >= .5 ? 1 : 0);
-
-  const projectShape = Number(open?.dataset.field || preview?.dataset.field || 1);
-  const grainAvailable = grain.available;
-  const homeOpacity = grainAvailable ? 1 - intoProjects : 0;
-  const textBounds = copies.map(copy => copy.getBoundingClientRect());
-  field.setTextBounds(textBounds);
-  grain.setTextBounds(textBounds);
-
-  // The Canvas home scene is only used when WebGL is unavailable.
-  if (grainAvailable || intoProjects === 1) {
-    field.setComposition(projectShape, 2, intoContact);
-  } else {
-    field.setComposition(0, projectShape, intoProjects);
-  }
-  grain.setOpacity(homeOpacity);
-  field.setOpacity(1 - homeOpacity);
-}
-
-function scheduleUpdate() {
-  if (!frame && field && !staticLayout.matches) frame = requestAnimationFrame(update);
-}
-
-function configureArtwork() {
-  if (staticLayout.matches) {
-    cancelAnimationFrame(frame);
-    frame = 0;
-    preview = null;
-    grain?.setOpacity(0);
-    field?.setOpacity(0);
-    for (const animation of scenes[1].getAnimations({ subtree: true })) animation.cancel();
-    return;
-  }
-  if (field) {
-    scheduleUpdate();
-    return;
+class Inspection {
+  constructor(element, onClose) {
+    this.element = element;
+    this.art = element.querySelector('.inspection-art');
+    this.copy = element.querySelector('.inspection-copy');
+    this.closeButton = element.querySelector('.inspection-close');
+    this.closeButton.addEventListener('click', onClose);
+    let backdropPress = false;
+    const isBackdrop = target => target.matches('.inspection-shell, .inspection-content');
+    element.addEventListener('pointerdown', event => { backdropPress = isBackdrop(event.target); });
+    element.addEventListener('click', event => {
+      if (backdropPress && isBackdrop(event.target)) onClose();
+      backdropPress = false;
+    });
+    element.addEventListener('cancel', event => {
+      event.preventDefault();
+      onClose();
+    });
   }
 
-  loadingArtwork ??= Promise.all([import('./grain-field.js'), import('./pixel-field.js')])
-    .then(([{ GrainField }, { PixelField }]) => {
-      if (staticLayout.matches) return;
-      grain = new GrainField(homeCanvas, motion);
-      field = new PixelField(document.getElementById('project-grain'), motion);
-      const layoutObserver = new ResizeObserver(scheduleUpdate);
-      layoutObserver.observe(document.querySelector('main'));
-      copies.forEach(copy => layoutObserver.observe(copy));
-      update();
-    })
-    .catch(error => console.warn('Artwork could not initialize', error))
-    .finally(() => { loadingArtwork = undefined; });
-}
+  open(entry, source, trigger) {
+    if (this.entry === entry && !this.closing) return;
+    if (this.entry) this.finish(false);
 
-function setDetail(detail) {
-  const hasDetail = Boolean(detail);
-  index.hidden = hasDetail;
-  details.forEach(article => { article.hidden = article !== detail; });
-  scenes[1].setAttribute('aria-labelledby', detail ? detail.querySelector('h3').id : 'projects-title');
-  open = detail;
-  preview = null;
-}
+    this.entry = entry;
+    this.source = source;
+    this.trigger = trigger;
+    this.originHash = history.state?.inspectionFrom;
+    this.placeholder = document.createComment('');
+    entry.before(this.placeholder);
+    this.copy.append(entry);
+    this.element.setAttribute('aria-labelledby', entry.querySelector('h2').id);
+    this.element.toggleAttribute('data-text-only', !source);
 
-function titleTransition(source, target, body) {
-  if (motion.matches || !source || !target || !target.animate) return;
-  const end = target.getBoundingClientRect();
-  const scale = source.height / end.height;
-  if (!Number.isFinite(scale) || !scale) return;
-  target.animate([
-    { transform: `translate(${source.left - end.left}px, ${source.top - end.top}px) scale(${scale})` },
-    { transform: 'translate(0, 0) scale(1)' }
-  ], { duration: 570, easing: 'cubic-bezier(.22, 1, .36, 1)' });
-  target.style.transformOrigin = 'top left';
-  body?.animate([{ opacity: .35, transform: 'translateY(9px)' }, { opacity: 1, transform: 'translateY(0)' }], {
-    duration: 450, easing: 'cubic-bezier(.22, 1, .36, 1)'
-  });
-}
+    const start = source?.face.getBoundingClientRect();
+    if (source) {
+      const card = document.createElement('div');
+      card.className = 'interactive-card';
+      card.dataset.foil = source.element.dataset.foil;
+      const face = document.createElement('div');
+      face.className = 'card-face';
+      const image = source.face.querySelector('img').cloneNode();
+      image.loading = 'eager';
+      image.sizes = '(max-width: 480px) 78vw, (max-width: 960px) 420px, 465px';
+      face.append(image);
+      card.append(face);
+      this.art.append(card);
+      this.card = new InteractiveCard(card);
+    }
 
-function navigate(id, options = {}) {
-  const { push = false, focus = false, smooth = false } = options;
-  const animate = options.animate && !staticLayout.matches && !motion.matches;
-  const targetDetail = details.find(detail => detail.id === id) || null;
-  const oldDetail = open;
-  const entering = targetDetail && targetDetail !== oldDetail;
-  const exiting = oldDetail && !targetDetail && id === 'projects';
-  const linkFor = detail => projectLinks[details.indexOf(detail)];
-  let source;
-  if (animate && entering && !oldDetail && active === 1) {
-    source = linkFor(targetDetail).querySelector('strong').getBoundingClientRect();
+    root.classList.add('inspecting');
+    this.element.showModal();
+    this.element.scrollTop = 0;
+    this.closeButton.focus({ preventScroll: true });
+    this.art.style.transformOrigin = 'top left';
+    const destination = this.art.getBoundingClientRect();
+    if (source) {
+      source.element.classList.add('is-inspected');
+      source.reset(true);
+    }
+    if (start?.width && destination.width && !reducedMotion.matches) {
+      this.flight = this.art.animate([
+        { transform: transformBetween(start, destination) },
+        { transform: 'none' }
+      ], {
+        duration: 570,
+        easing: getComputedStyle(root).getPropertyValue('--spring').trim()
+      });
+    }
+    this.element.getBoundingClientRect();
+    this.element.classList.add('is-visible');
   }
-  if (animate && exiting) source = oldDetail.querySelector('h3').getBoundingClientRect();
 
-  const aliases = { home: 'about', awards: 'projects' };
-  const scrollTarget = targetDetail ? scenes[1] : document.getElementById(aliases[id] || id);
-  if (!scrollTarget) return;
-  if (scrollTarget instanceof HTMLDetailsElement) scrollTarget.open = true;
+  close() {
+    if (!this.entry || this.closing) return;
+    this.closing = true;
+    this.element.classList.remove('is-visible');
+    if (reducedMotion.matches) {
+      this.finish(true);
+      return;
+    }
+    const start = this.art.getBoundingClientRect();
+    this.flight?.cancel();
+    this.card?.reset(true);
+    const resting = this.art.getBoundingClientRect();
+    const destination = this.source?.element.getBoundingClientRect();
+    const duration = 405;
+    if (destination?.width && start.bottom > 0 && start.top < innerHeight) {
+      this.flight = this.art.animate([
+        { transform: transformBetween(start, resting) },
+        { transform: transformBetween(destination, resting) }
+      ], { duration, easing: 'cubic-bezier(.35, .07, .24, 1)', fill: 'forwards' });
+    } else {
+      this.flight = this.art.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration,
+        easing: 'ease',
+        fill: 'forwards'
+      });
+    }
+    this.closeTimer = window.setTimeout(() => this.finish(true), duration + 25);
+  }
 
-  if (push && id !== route()) {
-    if (exiting) history.replaceState(null, '', '#' + id);
-    else history.pushState({ fromProjectIndex: Boolean(entering && route() === 'projects') }, '', '#' + id);
-  }
-  if (entering || exiting) {
-    for (const animated of scenes[1].getAnimations({ subtree: true })) animated.cancel();
-  }
-  if (targetDetail !== oldDetail) setDetail(targetDetail);
-  const noMotion = staticLayout.matches || motion.matches || entering || exiting;
-  if (staticLayout.matches && scrollTarget === scenes[0]) {
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  } else {
-    scrollTarget.scrollIntoView({ behavior: smooth && !noMotion ? 'smooth' : 'instant' });
-  }
-  const focusTarget = targetDetail?.querySelector('h3') || (exiting ? linkFor(oldDetail) : scrollTarget.querySelector('h1, h2'));
-  if (focus) focusTarget?.focus({ preventScroll: true });
-
-  if (source) {
-    titleTransition(source, entering ? focusTarget : linkFor(oldDetail).querySelector('strong'),
-      entering ? targetDetail.querySelector('.intro') : null);
-  }
-  update();
-}
-
-function closeProject() {
-  if (history.state?.fromProjectIndex) {
-    history.back();
-  } else {
-    navigate('projects', { push: true, focus: true, animate: true });
+  finish(restoreFocus) {
+    window.clearTimeout(this.closeTimer);
+    this.flight?.cancel();
+    this.flight = null;
+    this.card?.destroy();
+    this.card = null;
+    this.source?.element.classList.remove('is-inspected');
+    this.element.classList.remove('is-visible');
+    this.element.close();
+    if (!restoreFocus && this.trigger) this.trigger.blur();
+    root.classList.remove('inspecting');
+    this.placeholder.replaceWith(this.entry);
+    this.art.replaceChildren();
+    if (restoreFocus) {
+      const target = this.trigger || this.source?.element || document.getElementById('contact-title');
+      target.focus({ preventScroll: true });
+    }
+    this.entry = null;
+    this.source = null;
+    this.trigger = null;
+    this.closing = false;
   }
 }
 
-function initialRoute() {
-  setDetail(null);
-  if (location.hash) navigate(route());
-  else update();
-}
+if (typeof dialog.showModal === 'function') {
+  const deck = new CardDeck(section);
+  const inspector = new Inspection(dialog, closeInspection);
+  const contact = document.getElementById('contact');
+  const navigation = [...document.querySelectorAll('.site-header [data-section]')];
+  const routes = new Map(deck.cards.map(card => [card.element.hash.slice(1), card]));
+  let routeTimer = 0;
+  let closingViaHistory = false;
+  let currentSection;
 
-document.addEventListener('click', event => {
-  const link = event.target.closest('a[href^="#"]');
-  if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-  const id = link.hash.slice(1);
-  if (!id || id === 'main') return;
-  event.preventDefault();
-  if (open && id === 'projects') closeProject();
-  else navigate(id, { push: true, focus: true, smooth: true, animate: true });
-});
+  function showSection(id, immediate = reducedMotion.matches) {
+    if (id === 'about' || id === 'projects') deck.go(Number(id === 'projects'), immediate);
+    if (id === 'contact') contact.scrollIntoView({ behavior: immediate ? 'instant' : 'smooth' });
+  }
 
-function restoreRoute() {
-  if (historyFrame || route() === 'main') return;
-  historyFrame = requestAnimationFrame(() => {
-    historyFrame = 0;
-    navigate(route(), { focus: true, animate: true });
-  });
-}
-window.addEventListener('popstate', restoreRoute);
-window.addEventListener('hashchange', restoreRoute);
-window.addEventListener('scroll', () => {
-  if (staticLayout.matches || !field) return;
-  lastScroll = performance.now();
-  preview = null;
-  leaveField();
-  scheduleUpdate();
-}, { passive: true });
-window.addEventListener('resize', scheduleUpdate);
-motion.addEventListener('change', scheduleUpdate);
-staticLayout.addEventListener('change', configureArtwork);
-homeCanvas.addEventListener('grainavailability', scheduleUpdate);
+  function readRoute() {
+    routeTimer = 0;
+    closingViaHistory = false;
+    const id = aliases[hash()] || hash() || 'about';
+    const entry = projects.get(id);
+    if (entry) {
+      if (inspector.entry === entry && !inspector.closing) return;
+      if (inspector.entry) inspector.finish(false);
+      const card = routes.get(id);
+      if (card) deck.go(deck.cards.indexOf(card), true);
+      else showSection('contact', true);
+      inspector.open(entry, card);
+    } else if (inspector.entry) {
+      const returning = hash() === inspector.originHash;
+      if (!returning) {
+        inspector.finish(false);
+        showSection(id, true);
+      } else {
+        inspector.close();
+      }
+    } else if (history.state?.returnToLastCard) {
+      deck.go(deck.last, true);
+    } else {
+      showSection(id, true);
+    }
+  }
 
-document.addEventListener('keydown', event => {
-  if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey || event.defaultPrevented) return;
-  if (event.key === 'Escape' && open) {
+  function closeInspection() {
+    if (closingViaHistory || inspector.closing) return;
+    if (history.state?.inspectionFrom !== undefined) {
+      closingViaHistory = true;
+      history.back();
+    } else {
+      const id = inspector.entry.id;
+      const sectionId = id === 'profile' ? 'about' : id === 'pokepy' ? 'contact' : 'projects';
+      history.replaceState(null, '', `#${sectionId}`);
+      inspector.close();
+    }
+  }
+
+  function updateNavigation() {
+    const contactVisible = contact.getBoundingClientRect().top <= innerHeight * .58;
+    const id = contactVisible ? 'contact' : (deck.active > 0 ? 'projects' : 'about');
+    if (id === currentSection) return;
+    currentSection = id;
+    navigation.forEach(link => {
+      if (link.hash === `#${id}`) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  }
+
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[data-section], a.card-link');
+    if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    const id = link.hash.slice(1);
     event.preventDefault();
-    closeProject();
-  }
-});
-
-projectLinks.forEach((link, i) => {
-  function previewProject(event) {
-    if (staticLayout.matches || !field || event.pointerType === 'touch'
-      || performance.now() - lastScroll < 130 || preview === details[i]) return;
-    preview = details[i];
-    scheduleUpdate();
-  }
-  link.addEventListener('pointerenter', previewProject);
-  link.addEventListener('pointermove', previewProject);
-  link.addEventListener('pointerleave', () => {
-    if (preview !== details[i]) return;
-    preview = null;
-    scheduleUpdate();
+    const entry = projects.get(id);
+    if (entry) {
+      history.pushState({ inspectionFrom: hash() }, '', link.hash);
+      inspector.open(entry, routes.get(id), link);
+    } else {
+      if (link.hash !== location.hash) {
+        if (link === deck.contactCue) history.replaceState({ returnToLastCard: true }, '');
+        history.pushState(null, '', link.hash);
+      }
+      showSection(id);
+      if (id === 'contact' && (event.detail === 0 || link.classList.contains('contact-cue'))) {
+        contact.querySelector('h2').focus({ preventScroll: true });
+      }
+    }
   });
-});
 
-function moveField(event) {
-  if (staticLayout.matches || !field || motion.matches || !event.isPrimary || event.pointerType === 'touch') return;
-  if (event.type === 'pointermove' && performance.now() - lastScroll < 130) return;
-  field.setPointer(event.clientX, event.clientY);
-  grain.setPointer(event.clientX, event.clientY);
-  if (event.type === 'pointerdown' && event.button === 0) grain.scatter(event.clientX, event.clientY);
+  function queueRoute() {
+    if (!routeTimer) routeTimer = window.setTimeout(readRoute, 0);
+  }
+
+  root.classList.add('enhanced');
+  history.scrollRestoration = 'manual';
+  if (!location.hash || hash() === 'about' || hash() === 'home') section.dataset.enter = '';
+  deck.render();
+  readRoute();
+  updateNavigation();
+  const activeObserver = new MutationObserver(updateNavigation);
+  activeObserver.observe(deck.stage, { attributes: true, attributeFilter: ['data-active'] });
+  const contactCopy = contact.querySelector('.contact-copy');
+  const contactObserver = new IntersectionObserver(([entry], observer) => {
+    if (!entry.isIntersecting) return;
+    contact.dataset.arrived = '';
+    observer.disconnect();
+  }, { threshold: .16 });
+  contactObserver.observe(contactCopy);
+  window.addEventListener('scroll', updateNavigation, { passive: true });
+  window.addEventListener('resize', updateNavigation, { passive: true });
+  window.addEventListener('popstate', queueRoute);
+  window.addEventListener('hashchange', queueRoute);
 }
-
-function leaveField() {
-  field?.setPointer();
-  grain?.setPointer();
-}
-
-window.addEventListener('pointermove', moveField, { passive: true });
-window.addEventListener('pointerdown', moveField, { passive: true });
-window.addEventListener('pointercancel', leaveField, { passive: true });
-document.documentElement.addEventListener('pointerleave', leaveField);
-
-initialRoute();
-configureArtwork();
