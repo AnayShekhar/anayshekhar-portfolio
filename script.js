@@ -17,6 +17,7 @@ class Inspection {
     this.element = element;
     this.art = element.querySelector('.inspection-art');
     this.copy = element.querySelector('.inspection-copy');
+    this.cardTemplate = document.getElementById('inspection-card');
     this.closeButton = element.querySelector('.inspection-close');
     this.closeButton.addEventListener('click', onClose);
     let backdropPress = false;
@@ -40,27 +41,18 @@ class Inspection {
     this.source = source;
     this.trigger = trigger;
     this.originHash = history.state?.inspectionFrom;
-    this.placeholder = document.createComment('');
-    entry.before(this.placeholder);
-    this.copy.append(entry);
-    this.element.setAttribute('aria-labelledby', entry.querySelector('h2').id);
+    // Keep the original fragment target outside the dialog so deep links open at the card.
+    const info = entry.cloneNode(true);
+    info.removeAttribute('id');
+    info.querySelectorAll('[id]').forEach(element => element.removeAttribute('id'));
+    info.querySelector('h2').id = 'inspection-title';
+    info.setAttribute('aria-labelledby', 'inspection-title');
+    this.copy.append(info);
+    this.element.setAttribute('aria-labelledby', 'inspection-title');
     this.element.toggleAttribute('data-text-only', !source);
 
     const start = source?.face.getBoundingClientRect();
-    if (source) {
-      const card = document.createElement('div');
-      card.className = 'interactive-card';
-      card.dataset.foil = source.element.dataset.foil;
-      const face = document.createElement('div');
-      face.className = 'card-face';
-      const image = source.face.querySelector('img').cloneNode();
-      image.loading = 'eager';
-      image.sizes = '(max-width: 480px) 78vw, (max-width: 960px) 420px, 465px';
-      face.append(image);
-      card.append(face);
-      this.art.append(card);
-      this.card = new InteractiveCard(card);
-    }
+    if (source) this.mountCard(source);
 
     root.classList.add('inspecting');
     this.element.showModal();
@@ -87,6 +79,65 @@ class Inspection {
     this.element.classList.add('is-visible');
   }
 
+  mountCard(source) {
+    const card = this.cardTemplate.content.firstElementChild.cloneNode(true);
+    card.dataset.foil = source.element.dataset.foil;
+    card.setAttribute('aria-label', `Show back of ${source.element.dataset.name} card`);
+
+    const front = source.face.querySelector('img').cloneNode();
+    front.alt = '';
+    front.loading = 'eager';
+    front.sizes = '(max-width: 480px) 78vw, (max-width: 960px) 420px, 465px';
+    card.querySelector('.card-front').append(front);
+
+    const back = card.querySelector('.card-back img');
+    let requestedBack = false;
+    card.addEventListener('click', async () => {
+      if (this.closing || this.turn) return;
+      requestedBack = !requestedBack;
+      if (requestedBack && !back.complete) await back.decode().catch(() => {});
+      const showBack = requestedBack && back.naturalWidth > 0;
+      const showingBack = card.getAttribute('aria-pressed') === 'true';
+      if (!this.closing && !this.turn && card.isConnected && showBack !== showingBack) {
+        this.turnCard(card, showBack, coarsePointer.matches ? 360 : 460);
+      }
+    });
+
+    this.art.append(card);
+    this.card = new InteractiveCard(card);
+  }
+
+  async turnCard(card, showBack, duration) {
+    if (reducedMotion.matches) {
+      card.setAttribute('aria-pressed', String(showBack));
+      return;
+    }
+
+    const flipper = card.querySelector('.card-flipper');
+    const start = this.turn ? getComputedStyle(flipper).transform : 'none';
+    this.turn?.cancel();
+    const angle = showBack ? 89.5 : -89.5;
+    const pose = degrees => `perspective(1100px) rotateY(${degrees}deg)`;
+    const fold = flipper.animate([
+      { transform: start },
+      { transform: pose(angle) }
+    ], { duration: duration / 2, easing: 'cubic-bezier(.42, 0, .85, .57)', fill: 'forwards' });
+    this.turn = fold;
+    await fold.finished.catch(() => {});
+    if (this.turn !== fold || !card.isConnected) return;
+
+    // Exchange the two flat faces at the edge of the turn.
+    card.setAttribute('aria-pressed', String(showBack));
+    const unfold = flipper.animate([
+      { transform: pose(-angle) },
+      { transform: 'none' }
+    ], { duration: duration / 2, easing: 'cubic-bezier(.15, .43, .32, 1)' });
+    this.turn = unfold;
+    fold.cancel();
+    await unfold.finished.catch(() => {});
+    if (this.turn === unfold) this.turn = null;
+  }
+
   close() {
     if (!this.entry || this.closing) return;
     this.closing = true;
@@ -98,6 +149,13 @@ class Inspection {
     const start = this.art.getBoundingClientRect();
     this.flight?.cancel();
     this.card?.reset(true);
+    const card = this.card?.element;
+    if (card?.getAttribute('aria-pressed') === 'true') {
+      this.turnCard(card, false, 220);
+    } else {
+      this.turn?.cancel();
+      this.turn = null;
+    }
     const resting = this.art.getBoundingClientRect();
     const destination = this.source?.element.getBoundingClientRect();
     const duration = coarsePointer.matches ? 330 : 405;
@@ -118,6 +176,8 @@ class Inspection {
 
   finish(restoreFocus) {
     window.clearTimeout(this.closeTimer);
+    this.turn?.cancel();
+    this.turn = null;
     this.flight?.cancel();
     this.flight = null;
     this.card?.destroy();
@@ -127,7 +187,7 @@ class Inspection {
     this.element.close();
     if (!restoreFocus && this.trigger) this.trigger.blur();
     root.classList.remove('inspecting');
-    this.placeholder.replaceWith(this.entry);
+    this.copy.replaceChildren();
     this.art.replaceChildren();
     if (restoreFocus) {
       const target = this.trigger || this.source?.element || document.getElementById('contact-title');

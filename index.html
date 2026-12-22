@@ -194,6 +194,23 @@
     </section>
   </main>
 
+  <template id="inspection-card">
+    <button class="interactive-card inspection-card" type="button" aria-pressed="false" title="Flip card">
+      <span class="card-face">
+        <span class="card-flipper" aria-hidden="true">
+          <span class="card-front"></span>
+          <span class="card-back">
+            <span class="card-back-frame">
+              <span class="card-back-print">
+                <img src="assets/cards/back.webp" width="831" height="1178" alt="" decoding="async" draggable="false">
+              </span>
+            </span>
+          </span>
+        </span>
+      </span>
+    </button>
+  </template>
+
   <dialog class="inspection">
     <div class="inspection-shell">
       <button class="inspection-close" type="button" aria-label="Close inspection" autofocus>

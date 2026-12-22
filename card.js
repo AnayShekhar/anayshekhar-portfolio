@@ -56,7 +56,8 @@ export class InteractiveCard {
       layer.className = className;
       optics.append(layer);
     }
-    this.face.append(optics);
+    const print = this.face.querySelector('.card-front') || this.face;
+    print.append(optics);
 
     on('pointermove', event => {
       if (event.isPrimary && event.pointerType !== 'touch') this.follow(event);

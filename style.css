@@ -204,7 +204,8 @@ button:enabled { cursor: pointer; }
   isolation: isolate;
 }
 
-.card-face::before {
+.card-face::before,
+.card-flipper::before {
   content: "";
   position: absolute;
   z-index: -1;
@@ -241,7 +242,7 @@ button:enabled { cursor: pointer; }
 .interactive-card[data-foil="silver"] {
   --card-inset: 2.43%;
   --card-clip: inset(0 var(--card-inset) round 4.2% / 3.65%);
-  --foil-strength: .63;
+  --foil-strength: .70;
   --foil-angle: 116deg;
   --foil-mask: linear-gradient(#000 1%, #0009 12%, #0002 18%, #0002 49%, #000c 63%, #000 100%);
 }
@@ -262,19 +263,19 @@ button:enabled { cursor: pointer; }
 }
 
 .interactive-card[data-foil="botanical"] {
-  --foil-strength: .76;
+  --foil-strength: .88;
   --foil-angle: 128deg;
   --foil-mask: linear-gradient(#0008, #000 20%, #000 56%, #0004 70%, #0005 88%, #000b);
 }
 
 .interactive-card[data-foil="electric"] {
-  --foil-strength: .68;
+  --foil-strength: .91;
   --foil-angle: 104deg;
   --foil-mask: linear-gradient(#0006, #000 20%, #000 56%, #0004 68%, #0005 81%, #000a);
 }
 
 .interactive-card[data-foil="metal"] {
-  --foil-strength: .88;
+  --foil-strength: .94;
   --foil-angle: 147deg;
   --foil-mask: linear-gradient(#0009, #000 18%, #000 56%, #0005 67%, #0008 86%, #000d);
 }
@@ -283,14 +284,15 @@ button:enabled { cursor: pointer; }
 
 .card-diffraction {
   background-image:
-    repeating-linear-gradient(var(--foil-angle), transparent 0 2px, #ffffff73 3px, #1113 4px, transparent 5px 7px),
-    repeating-linear-gradient(var(--foil-angle), #6ae9fd 4%, #8b91ff 13%, #ea86f2 24%, #ffad86 35%, #ffe197 47%, #9affc6 58%, #6ae9fd 67%);
-  background-size: 100% 100%, 270% 270%;
+    radial-gradient(ellipse at var(--light-x, 50%) var(--light-y, 50%), #fff5 3%, transparent 30%, #1a234c42 72%, #12173080 100%),
+    repeating-linear-gradient(var(--foil-angle), #57ffe1 0%, #5399ff 11%, #b773ff 20%, #ff62bb 34%, #ffca51 46%, #a6ff71 55%, #57ffe1 66%);
+  background-size: 100% 100%, 250% 250%;
   background-position: center, var(--foil-x, 50%) var(--foil-y, 50%);
-  background-blend-mode: soft-light;
-  mask-image: var(--foil-mask);
+  mask-image: url("assets/cards/foil-grain.png"), var(--foil-mask);
+  mask-size: 228px 228px, 100% 100%;
+  mask-composite: intersect;
   mix-blend-mode: hard-light;
-  opacity: calc(var(--reflection, 0) * var(--foil-strength) * .32);
+  opacity: calc(var(--foil-strength) * (.27 + var(--reflection, 0) * .80));
 }
 
 .card-glare {
@@ -300,7 +302,7 @@ button:enabled { cursor: pointer; }
   background-size: 100% 100%, 200% 200%;
   background-position: center, var(--foil-x, 50%) var(--foil-y, 50%);
   mix-blend-mode: screen;
-  opacity: calc(var(--reflection, 0) * var(--foil-strength) * .48);
+  opacity: calc(var(--reflection, 0) * var(--foil-strength) * .35);
 }
 
 .stage-controls {
@@ -510,6 +512,68 @@ button:enabled { cursor: pointer; }
 .inspection[data-text-only] .inspection-art { display: none; }
 .inspection-art { z-index: 1; perspective: 1500px; }
 
+.inspection-card {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 5% / 3.75%;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  touch-action: manipulation;
+}
+
+.inspection-card .card-face { pointer-events: none; }
+.inspection-card .card-face::before { content: none; }
+
+.card-flipper,
+.card-front,
+.card-back {
+  position: absolute;
+  inset: 0;
+}
+
+.card-flipper { isolation: isolate; }
+
+.card-back {
+  display: grid;
+  place-items: center;
+  visibility: hidden;
+}
+
+.inspection-card[aria-pressed="true"] .card-front { visibility: hidden; }
+.inspection-card[aria-pressed="true"] .card-back { visibility: visible; }
+
+.card-back-frame {
+  /* The 754 × 1065 print has a uniform 38px rim in the source coordinate space. */
+  --print-width: 754;
+  --print-height: 1065;
+  --rim: 38;
+  --frame-width: calc(var(--print-width) + 2 * var(--rim));
+  --frame-height: calc(var(--print-height) + 2 * var(--rim));
+  position: relative;
+  width: min(calc(100% - 2 * var(--card-inset, 0%)), calc(100% * 4 * var(--frame-width) / (3 * var(--frame-height))));
+  aspect-ratio: var(--frame-width) / var(--frame-height);
+  overflow: hidden;
+  background: #182553;
+  border-radius: 4.6% / 3.35%;
+}
+
+.card-back-print {
+  position: absolute;
+  inset: calc(100% * var(--rim) / var(--frame-height)) calc(100% * var(--rim) / var(--frame-width));
+  overflow: hidden;
+}
+
+.card-back img {
+  position: absolute;
+  /* Expose the illustrated area starting at (37, 58), leaving the original rim outside the window. */
+  top: calc(-100% * 58 / var(--print-height));
+  left: calc(-100% * 37 / var(--print-width));
+  width: calc(100% * 831 / var(--print-width));
+  clip-path: none;
+}
+
 .inspection-copy {
   opacity: 0;
   transform: translateY(10px);
@@ -553,7 +617,11 @@ button:enabled { cursor: pointer; }
   }
 
   .interactive-card[data-foil="silver"] .card-optics::before { opacity: .48; }
-  .card-diffraction { display: none; }
+  .card-diffraction {
+    background-position: center, 56% 44%;
+    mix-blend-mode: screen;
+    opacity: calc(var(--foil-strength) * .43);
+  }
   .card-glare {
     background: radial-gradient(ellipse at 40% 30%, #fff9, transparent 68%);
     mix-blend-mode: normal;
