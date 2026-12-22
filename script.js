@@ -1,4 +1,4 @@
-import { InteractiveCard, reducedMotion } from './card.js';
+import { coarsePointer, InteractiveCard, reducedMotion } from './card.js';
 import { CardDeck } from './deck.js';
 
 const root = document.documentElement;
@@ -77,8 +77,10 @@ class Inspection {
         { transform: transformBetween(start, destination) },
         { transform: 'none' }
       ], {
-        duration: 570,
-        easing: getComputedStyle(root).getPropertyValue('--spring').trim()
+        duration: coarsePointer.matches ? 440 : 570,
+        easing: coarsePointer.matches
+          ? 'cubic-bezier(.2, .75, .25, 1)'
+          : getComputedStyle(root).getPropertyValue('--spring').trim()
       });
     }
     this.element.getBoundingClientRect();
@@ -98,7 +100,7 @@ class Inspection {
     this.card?.reset(true);
     const resting = this.art.getBoundingClientRect();
     const destination = this.source?.element.getBoundingClientRect();
-    const duration = 405;
+    const duration = coarsePointer.matches ? 330 : 405;
     if (destination?.width && start.bottom > 0 && start.top < innerHeight) {
       this.flight = this.art.animate([
         { transform: transformBetween(start, resting) },
@@ -147,6 +149,7 @@ if (typeof dialog.showModal === 'function') {
   let routeTimer = 0;
   let closingViaHistory = false;
   let currentSection;
+  let contactThreshold;
 
   function showSection(id, immediate = reducedMotion.matches) {
     if (id === 'about' || id === 'projects') deck.go(Number(id === 'projects'), immediate);
@@ -194,7 +197,7 @@ if (typeof dialog.showModal === 'function') {
   }
 
   function updateNavigation() {
-    const contactVisible = contact.getBoundingClientRect().top <= innerHeight * .58;
+    const contactVisible = window.scrollY >= contactThreshold;
     const id = contactVisible ? 'contact' : (deck.active > 0 ? 'projects' : 'about');
     if (id === currentSection) return;
     currentSection = id;
@@ -202,6 +205,11 @@ if (typeof dialog.showModal === 'function') {
       if (link.hash === `#${id}`) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     });
+  }
+
+  function measureNavigation() {
+    contactThreshold = contact.getBoundingClientRect().top + window.scrollY - innerHeight * .58;
+    updateNavigation();
   }
 
   document.addEventListener('click', event => {
@@ -232,9 +240,11 @@ if (typeof dialog.showModal === 'function') {
   root.classList.add('enhanced');
   history.scrollRestoration = 'manual';
   if (!location.hash || hash() === 'about' || hash() === 'home') section.dataset.enter = '';
+  deck.refreshLayout();
   deck.render();
   readRoute();
-  updateNavigation();
+  measureNavigation();
+  new ResizeObserver(measureNavigation).observe(section);
   const activeObserver = new MutationObserver(updateNavigation);
   activeObserver.observe(deck.stage, { attributes: true, attributeFilter: ['data-active'] });
   const contactCopy = contact.querySelector('.contact-copy');
@@ -245,7 +255,7 @@ if (typeof dialog.showModal === 'function') {
   }, { threshold: .16 });
   contactObserver.observe(contactCopy);
   window.addEventListener('scroll', updateNavigation, { passive: true });
-  window.addEventListener('resize', updateNavigation, { passive: true });
+  window.addEventListener('resize', measureNavigation, { passive: true });
   window.addEventListener('popstate', queueRoute);
   window.addEventListener('hashchange', queueRoute);
 }

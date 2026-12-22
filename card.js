@@ -1,4 +1,5 @@
 export const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+export const coarsePointer = matchMedia('(pointer: coarse)');
 export const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 export class Spring {
@@ -58,12 +59,18 @@ export class InteractiveCard {
     this.face.append(optics);
 
     on('pointermove', event => {
-      if (event.isPrimary && (event.pointerType !== 'touch' || this.press.target < 1)) this.follow(event);
+      if (event.isPrimary && event.pointerType !== 'touch') this.follow(event);
     });
     on('pointerdown', event => {
       if (reducedMotion.matches || !event.isPrimary || event.button !== 0) return;
-      this.press.target = .975;
-      this.follow(event);
+      const touch = event.pointerType === 'touch';
+      this.press.target = touch ? .985 : .975;
+      if (touch) {
+        this.light.target = .52;
+        this.start();
+      } else {
+        this.follow(event);
+      }
     });
     on('pointerup', event => {
       if (event.pointerType === 'touch') this.reset();
@@ -74,6 +81,9 @@ export class InteractiveCard {
     });
     on('pointerleave', () => this.reset());
     on('pointercancel', () => this.reset());
+    on('lostpointercapture', event => {
+      if (event.pointerType === 'touch') this.reset();
+    });
   }
 
   follow(event) {
@@ -107,16 +117,20 @@ export class InteractiveCard {
     const x = this.x.value;
     const y = this.y.value;
     const style = this.face.style;
-    style.setProperty('--rx', `${-y * 12}deg`);
-    style.setProperty('--ry', `${x * 14}deg`);
-    style.setProperty('--light-x', `${50 + x * 49}%`);
-    style.setProperty('--light-y', `${50 + y * 48}%`);
-    style.setProperty('--foil-x', `${50 - x * 39}%`);
-    style.setProperty('--foil-y', `${50 - y * 44}%`);
+    if (x !== this.renderedX || y !== this.renderedY) {
+      this.renderedX = x;
+      this.renderedY = y;
+      style.setProperty('--rx', `${-y * 12}deg`);
+      style.setProperty('--ry', `${x * 14}deg`);
+      style.setProperty('--light-x', `${50 + x * 49}%`);
+      style.setProperty('--light-y', `${50 + y * 48}%`);
+      style.setProperty('--foil-x', `${50 - x * 39}%`);
+      style.setProperty('--foil-y', `${50 - y * 44}%`);
+      style.setProperty('--shadow-x', `${-x * 11}px`);
+      style.setProperty('--shadow-y', `${13 - y * 6}px`);
+    }
     style.setProperty('--reflection', this.light.value);
     style.setProperty('--press', this.press.value);
-    style.setProperty('--shadow-x', `${-x * 11}px`);
-    style.setProperty('--shadow-y', `${13 - y * 6}px`);
   }
 
   reset(immediate = reducedMotion.matches) {

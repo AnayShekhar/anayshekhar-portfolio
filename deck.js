@@ -1,4 +1,4 @@
-import { clamp, InteractiveCard, reducedMotion, Spring } from './card.js';
+import { clamp, coarsePointer, InteractiveCard, reducedMotion, Spring } from './card.js';
 
 const mix = (from, to, amount) => from + (to - from) * amount;
 const easeInOut = t => t * t * (3 - 2 * t);
@@ -18,6 +18,9 @@ export class CardDeck {
     this.position = new Spring(0, 22, .92);
     this.active = -1;
     this.frame = 0;
+    this.drag = null;
+    this.departure = -1;
+    this.stackOpacity = -1;
     this.exitStart = Infinity;
     this.exitDistance = 1;
     this.section.style.setProperty('--card-total', this.cards.length);
@@ -27,7 +30,9 @@ export class CardDeck {
     this.status = this.stage.querySelector('.deck-status');
 
     window.addEventListener('scroll', this.readScroll, { passive: true });
-    new ResizeObserver(this.readScroll).observe(section);
+    const layoutObserver = new ResizeObserver(this.refreshLayout);
+    layoutObserver.observe(section);
+    layoutObserver.observe(this.stage);
     reducedMotion.addEventListener('change', () => {
       this.cards.forEach(card => card.reset(true));
       this.readScroll();
@@ -36,15 +41,18 @@ export class CardDeck {
     this.setupSwipe();
   }
 
-  measure() {
-    const top = this.section.getBoundingClientRect().top + window.scrollY;
-    const step = this.anchor.offsetTop;
-    return { top, step };
-  }
+  refreshLayout = () => {
+    this.top = this.section.getBoundingClientRect().top + window.scrollY;
+    this.step = this.anchor.offsetTop;
+    if (!this.step) return;
+    const stageHeight = this.stage.offsetHeight;
+    this.exitStart = (this.section.offsetHeight - stageHeight) / this.step;
+    this.exitDistance = stageHeight * .46 / this.step;
+    this.readScroll();
+  };
 
   go(index, immediate = reducedMotion.matches) {
-    const { top, step } = this.measure();
-    window.scrollTo({ top: top + step * index, behavior: immediate ? 'instant' : 'smooth' });
+    window.scrollTo({ top: this.top + this.step * index, behavior: immediate ? 'instant' : 'smooth' });
     if (immediate) {
       this.position.snap(index);
       this.render();
@@ -57,24 +65,26 @@ export class CardDeck {
   }
 
   readScroll = () => {
-    const { top, step } = this.measure();
-    if (!step) return;
-    const stageHeight = this.stage.offsetHeight;
-    this.exitStart = (this.section.offsetHeight - stageHeight) / step;
-    this.exitDistance = stageHeight * .46 / step;
-    this.position.target = clamp((window.scrollY - top) / step, 0, this.exitStart + this.exitDistance);
+    if (!this.step || this.drag?.active) return;
+    this.position.target = clamp((window.scrollY - this.top) / this.step, 0, this.exitStart + this.exitDistance);
     if (reducedMotion.matches) {
       cancelAnimationFrame(this.frame);
       this.frame = 0;
       this.position.snap(this.position.target);
       this.render();
-    } else if (!this.frame && this.position.value !== this.position.target) {
-      this.lastFrame = performance.now();
-      this.frame = requestAnimationFrame(this.tick);
+    } else if (this.position.value !== this.position.target) {
+      this.scheduleFrame();
     }
   };
 
+  scheduleFrame() {
+    if (this.frame) return;
+    this.lastFrame = performance.now();
+    this.frame = requestAnimationFrame(this.tick);
+  }
+
   tick = time => {
+    if (this.drag?.active && !reducedMotion.matches) this.position.snap(this.drag.preview);
     const moving = this.position.update(clamp((time - this.lastFrame) / 1000, 0, .042));
     this.lastFrame = time;
     this.render();
@@ -90,25 +100,40 @@ export class CardDeck {
     const progress = position - from;
     const phase = easeInOut(progress);
     const swing = Math.sin(Math.PI * progress);
+    const sweepDistance = coarsePointer.matches ? 62 : 45;
     const spread = reducedMotion.matches
       ? Number(active !== 0)
       : easeInOut(clamp(position * 1.8, 0, 1)) * (1 - departure * .82);
     const total = this.cards.length;
-    this.stage.style.setProperty('--departure', departure);
-    this.stage.inert = departure === 1;
+    if (departure !== this.departure) {
+      this.departure = departure;
+      this.stage.style.setProperty('--departure', departure);
+      this.stage.inert = departure === 1;
+    }
+
+    const opacity = clamp(spread * 1.55, 0, 1);
+    if (opacity !== this.stackOpacity) {
+      this.stackOpacity = opacity;
+      this.slots.slice(1).forEach(slot => { slot.style.opacity = String(opacity); });
+    }
+
+    const front = progress < .5 ? from : from + 1;
+    if (front !== this.front) {
+      this.front = front;
+      this.slots.forEach((slot, index) => { slot.style.zIndex = String(total - (index - front + total) % total); });
+    }
 
     this.slots.forEach((slot, index) => {
       const previousRank = (index - from + total) % total;
       const nextRank = (index - from - 1 + total) % total;
       const leaving = previousRank === 0;
-      const sweep = leaving ? swing * 45 : 0;
+      const sweep = leaving ? swing * sweepDistance : 0;
       const x = mix(stackX[previousRank], stackX[nextRank], phase) * spread - sweep;
       const y = mix(stackY[previousRank], stackY[nextRank], phase) * spread - sweep * .11;
-      const angle = mix(stackAngle[previousRank], stackAngle[nextRank], phase) * spread - sweep * .38;
+      const angle = mix(stackAngle[previousRank], stackAngle[nextRank], phase) * spread
+        - (leaving ? swing * 17 : 0);
       const depth = mix(previousRank, nextRank, phase);
       const rank = progress < .5 ? previousRank : nextRank;
-      slot.style.zIndex = String(total - rank);
-      slot.style.opacity = String(index === 0 ? 1 : clamp(spread * 1.55, 0, 1));
       if (reducedMotion.matches) {
         slot.style.transform = `translate(${stackX[rank] * spread}%, ${stackY[rank] * spread}%) rotate(${stackAngle[rank] * spread}deg) scale(${1 - rank * .038})`;
       } else {
@@ -116,7 +141,7 @@ export class CardDeck {
       }
     });
 
-    if (active !== this.active) this.setActive(active);
+    if (!this.drag?.active && active !== this.active) this.setActive(active);
   }
 
   setActive(active) {
@@ -154,23 +179,70 @@ export class CardDeck {
   };
 
   setupSwipe() {
-    let touch;
     let suppressClick = false;
     this.stack.addEventListener('pointerdown', event => {
-      if (event.pointerType !== 'touch' || !event.isPrimary) return;
+      if (event.pointerType !== 'touch' || !event.isPrimary || this.position.target > this.exitStart) return;
       suppressClick = false;
-      touch = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      const position = clamp(this.position.value, 0, this.last);
+      this.drag = {
+        id: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        width: this.stack.clientWidth,
+        position,
+        index: Math.round(position),
+        active: false
+      };
     }, { passive: true });
+
+    this.stack.addEventListener('pointermove', event => {
+      const drag = this.drag;
+      if (drag?.id !== event.pointerId) return;
+      const x = event.clientX - drag.x;
+      const y = event.clientY - drag.y;
+      if (!drag.active) {
+        if (Math.abs(x) < 9 || Math.abs(x) < Math.abs(y) * 1.25) return;
+        drag.active = true;
+        this.stack.setPointerCapture(event.pointerId);
+      }
+      drag.preview = clamp(drag.position - x / drag.width, Math.max(0, drag.index - 1), Math.min(this.last, drag.index + 1));
+      if (!reducedMotion.matches) this.scheduleFrame();
+    }, { passive: true });
+
     this.stack.addEventListener('pointerup', event => {
-      if (touch?.id !== event.pointerId) return;
-      const x = event.clientX - touch.x;
-      const y = event.clientY - touch.y;
-      touch = null;
-      if (Math.abs(x) < 38 || Math.abs(x) < Math.abs(y) * 1.25) return;
+      const drag = this.drag;
+      if (drag?.id !== event.pointerId) return;
+      this.drag = null;
+      if (!drag.active) return;
       suppressClick = true;
-      this.move(x < 0 ? 1 : -1);
+      const distance = event.clientX - drag.x;
+      const threshold = Math.max(36, drag.width * .15);
+      if (Math.abs(distance) >= threshold) {
+        const index = clamp(drag.index - Math.sign(distance), 0, this.last);
+        if (reducedMotion.matches) {
+          this.go(index, true);
+          return;
+        }
+        // The stage stays pinned while the spring settles from the drag.
+        window.scrollTo({ top: this.top + this.step * index, behavior: 'instant' });
+        this.position.target = index;
+      } else {
+        this.readScroll();
+      }
+      if (!reducedMotion.matches) this.scheduleFrame();
     }, { passive: true });
-    this.stack.addEventListener('pointercancel', () => { touch = null; }, { passive: true });
+
+    const cancelDrag = event => {
+      if (this.drag?.id !== event.pointerId) return;
+      const active = this.drag.active;
+      this.drag = null;
+      if (active) this.readScroll();
+    };
+    this.stack.addEventListener('pointercancel', cancelDrag, { passive: true });
+    this.stack.addEventListener('lostpointercapture', event => {
+      if (event.target === this.stack) cancelDrag(event);
+    }, { passive: true });
+
     this.stack.addEventListener('click', event => {
       if (!suppressClick) return;
       suppressClick = false;

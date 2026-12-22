@@ -161,8 +161,14 @@ button:enabled { cursor: pointer; }
   animation: card-float 7s 1s ease-in-out infinite;
 }
 
-.deck-stage[data-active="0"] .card-slot:first-child .card-link:is(:hover, :focus-visible) .card-face {
+.deck-stage[data-active="0"] .card-slot:first-child .card-link:focus-visible .card-face {
   animation-play-state: paused;
+}
+
+@media (hover: hover) {
+  .deck-stage[data-active="0"] .card-slot:first-child .card-link:hover .card-face {
+    animation-play-state: paused;
+  }
 }
 
 @keyframes card-arrive {
@@ -539,6 +545,25 @@ button:enabled { cursor: pointer; }
   .enhanced .deck-stage { --card-width: min(44svh, 240px); }
   .stage-controls { height: 61px; }
   .inspection-shell { padding-top: 65px; }
+}
+
+@media (pointer: coarse) {
+  .enhanced .deck[data-enter] .card-slot:first-child .card-link {
+    animation-duration: .65s;
+  }
+
+  .interactive-card[data-foil="silver"] .card-optics::before { opacity: .48; }
+  .card-diffraction { display: none; }
+  .card-glare {
+    background: radial-gradient(ellipse at 40% 30%, #fff9, transparent 68%);
+    mix-blend-mode: normal;
+  }
+
+  .inspection::backdrop,
+  .inspection.is-visible::backdrop {
+    backdrop-filter: none;
+    transition: background .26s ease;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
