@@ -34,6 +34,7 @@ export class InteractiveCard {
   constructor(element) {
     this.element = element;
     this.face = element.querySelector('.card-face');
+    this.inInspection = element.classList.contains('inspection-card');
     this.x = new Spring(0, 29, .86);
     this.y = new Spring(0, 29, .86);
     this.light = new Spring(0, 24, .89);
@@ -51,7 +52,7 @@ export class InteractiveCard {
     const optics = document.createElement('span');
     optics.className = 'card-optics';
     optics.setAttribute('aria-hidden', 'true');
-    for (const className of ['card-diffraction', 'card-glare']) {
+    for (const className of ['card-shade', 'card-diffraction', 'card-sparkles', 'card-rim', 'card-glare']) {
       const layer = document.createElement('span');
       layer.className = className;
       optics.append(layer);
@@ -60,11 +61,25 @@ export class InteractiveCard {
     print.append(optics);
 
     on('pointermove', event => {
-      if (event.isPrimary && event.pointerType !== 'touch') this.follow(event);
+      if (!event.isPrimary) return;
+      if (event.pointerType !== 'touch') {
+        this.follow(event);
+      } else if (this.touch?.id === event.pointerId) {
+        const x = Math.abs(event.clientX - this.touch.x);
+        const y = Math.abs(event.clientY - this.touch.y);
+        if (!this.touch.dragged && (x < 9 || x < y)) return;
+        this.touch.dragged = true;
+        this.follow(event);
+      }
     });
     on('pointerdown', event => {
-      if (reducedMotion.matches || !event.isPrimary || event.button !== 0) return;
+      if (!event.isPrimary || event.button !== 0) return;
       const touch = event.pointerType === 'touch';
+      this.discardClick = false;
+      if (touch && this.inInspection) {
+        this.touch = { id: event.pointerId, x: event.clientX, y: event.clientY, dragged: false };
+      }
+      if (reducedMotion.matches) return;
       this.press.target = touch ? .985 : .975;
       if (touch) {
         this.light.target = .52;
@@ -74,17 +89,29 @@ export class InteractiveCard {
       }
     });
     on('pointerup', event => {
-      if (event.pointerType === 'touch') this.reset();
-      else {
+      if (event.pointerType === 'touch') {
+        this.discardClick = this.touch?.dragged;
+        this.touch = null;
+        this.reset();
+      } else {
         this.press.target = 1;
         this.start();
       }
     });
     on('pointerleave', () => this.reset());
-    on('pointercancel', () => this.reset());
+    on('pointercancel', () => {
+      this.touch = null;
+      this.reset();
+    });
     on('lostpointercapture', event => {
       if (event.pointerType === 'touch') this.reset();
     });
+    if (this.inInspection) {
+      element.addEventListener('click', event => {
+        if (this.discardClick && event.detail) event.preventDefault();
+        this.discardClick = false;
+      }, { capture: true, signal: this.events.signal });
+    }
   }
 
   follow(event) {
@@ -93,7 +120,7 @@ export class InteractiveCard {
     if (!bounds.width || !bounds.height) return;
     this.x.target = clamp(2 * (event.clientX - bounds.left) / bounds.width - 1, -1, 1);
     this.y.target = clamp(2 * (event.clientY - bounds.top) / bounds.height - 1, -1, 1);
-    this.light.target = .52 + .41 * Math.min(1, Math.hypot(this.x.target, this.y.target));
+    this.light.target = .56 + .44 * Math.min(1, Math.hypot(this.x.target, this.y.target));
     this.start();
   }
 
@@ -121,14 +148,15 @@ export class InteractiveCard {
     if (x !== this.renderedX || y !== this.renderedY) {
       this.renderedX = x;
       this.renderedY = y;
-      style.setProperty('--rx', `${-y * 12}deg`);
-      style.setProperty('--ry', `${x * 14}deg`);
-      style.setProperty('--light-x', `${50 + x * 49}%`);
-      style.setProperty('--light-y', `${50 + y * 48}%`);
-      style.setProperty('--foil-x', `${50 - x * 39}%`);
-      style.setProperty('--foil-y', `${50 - y * 44}%`);
-      style.setProperty('--shadow-x', `${-x * 11}px`);
-      style.setProperty('--shadow-y', `${13 - y * 6}px`);
+      style.setProperty('--rx', `${-y * (this.inInspection ? 17 : 12)}deg`);
+      style.setProperty('--ry', `${x * (this.inInspection ? 21 : 14)}deg`);
+      style.setProperty('--light-x', `${50 + x * 45}%`);
+      style.setProperty('--light-y', `${50 + y * 44}%`);
+      style.setProperty('--foil-x', `${50 - x * 43}%`);
+      style.setProperty('--foil-y', `${50 - y * 46}%`);
+      style.setProperty('--foil-swing', `${21 * x - 12 * y}deg`);
+      style.setProperty('--shadow-x', `${-x * 15}px`);
+      style.setProperty('--shadow-y', `${13 - y * 8}px`);
     }
     style.setProperty('--reflection', this.light.value);
     style.setProperty('--press', this.press.value);

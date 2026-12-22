@@ -87,13 +87,13 @@ class Inspection {
     const front = source.face.querySelector('img').cloneNode();
     front.alt = '';
     front.loading = 'eager';
-    front.sizes = '(max-width: 480px) 78vw, (max-width: 960px) 420px, 465px';
+    front.sizes = '(max-width: 520px) 82vw, (max-width: 960px) 440px, 540px';
     card.querySelector('.card-front').append(front);
 
     const back = card.querySelector('.card-back img');
     let requestedBack = false;
-    card.addEventListener('click', async () => {
-      if (this.closing || this.turn) return;
+    card.addEventListener('click', async event => {
+      if (event.defaultPrevented || this.closing || this.turn) return;
       requestedBack = !requestedBack;
       if (requestedBack && !back.complete) await back.decode().catch(() => {});
       const showBack = requestedBack && back.naturalWidth > 0;
