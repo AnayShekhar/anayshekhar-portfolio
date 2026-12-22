@@ -4,9 +4,11 @@ import { CardDeck } from './deck.js';
 const root = document.documentElement;
 const dialog = document.querySelector('.inspection');
 const section = document.querySelector('.deck');
+const footer = document.getElementById('footer');
+const footerSignature = footer.querySelector('.footer-signature');
 const projects = new Map([...document.querySelectorAll('.entry')].map(entry => [entry.id, entry]));
 const hash = () => location.hash.slice(1);
-const aliases = { home: 'about', awards: 'projects', future: 'profile' };
+const aliases = { home: 'about', awards: 'projects', future: 'profile', contact: 'footer' };
 
 function transformBetween(from, to) {
   return `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`;
@@ -33,7 +35,7 @@ class Inspection {
     });
   }
 
-  open(entry, source, trigger) {
+  open(entry, source, trigger, animate = true) {
     if (this.entry === entry && !this.closing) return;
     if (this.entry) this.finish(false);
 
@@ -51,7 +53,7 @@ class Inspection {
     this.element.setAttribute('aria-labelledby', 'inspection-title');
     this.element.toggleAttribute('data-text-only', !source);
 
-    const start = source?.face.getBoundingClientRect();
+    const start = animate ? source?.face.getBoundingClientRect() : null;
     if (source) this.mountCard(source);
 
     root.classList.add('inspecting');
@@ -87,7 +89,7 @@ class Inspection {
     const front = source.face.querySelector('img').cloneNode();
     front.alt = '';
     front.loading = 'eager';
-    front.sizes = '(max-width: 520px) 82vw, (max-width: 960px) 440px, 540px';
+    front.sizes = '(max-width: 535px) 86vw, (max-width: 960px) 460px, 560px';
     card.querySelector('.card-front').append(front);
 
     const back = card.querySelector('.card-back img');
@@ -190,7 +192,7 @@ class Inspection {
     this.copy.replaceChildren();
     this.art.replaceChildren();
     if (restoreFocus) {
-      const target = this.trigger || this.source?.element || document.getElementById('contact-title');
+      const target = this.trigger || this.source?.element || footerSignature;
       target.focus({ preventScroll: true });
     }
     this.entry = null;
@@ -203,20 +205,19 @@ class Inspection {
 if (typeof dialog.showModal === 'function') {
   const deck = new CardDeck(section);
   const inspector = new Inspection(dialog, closeInspection);
-  const contact = document.getElementById('contact');
   const navigation = [...document.querySelectorAll('.site-header [data-section]')];
   const routes = new Map(deck.cards.map(card => [card.element.hash.slice(1), card]));
+  const navigationType = performance.getEntriesByType('navigation')[0]?.type;
   let routeTimer = 0;
   let closingViaHistory = false;
   let currentSection;
-  let contactThreshold;
 
   function showSection(id, immediate = reducedMotion.matches) {
     if (id === 'about' || id === 'projects') deck.go(Number(id === 'projects'), immediate);
-    if (id === 'contact') contact.scrollIntoView({ behavior: immediate ? 'instant' : 'smooth' });
+    if (id === 'footer') footer.scrollIntoView({ behavior: immediate ? 'instant' : 'smooth' });
   }
 
-  function readRoute() {
+  function readRoute(initial = false) {
     routeTimer = 0;
     closingViaHistory = false;
     const id = aliases[hash()] || hash() || 'about';
@@ -226,8 +227,8 @@ if (typeof dialog.showModal === 'function') {
       if (inspector.entry) inspector.finish(false);
       const card = routes.get(id);
       if (card) deck.go(deck.cards.indexOf(card), true);
-      else showSection('contact', true);
-      inspector.open(entry, card);
+      else showSection('footer', true);
+      inspector.open(entry, card, undefined, !initial);
     } else if (inspector.entry) {
       const returning = hash() === inspector.originHash;
       if (!returning) {
@@ -236,8 +237,6 @@ if (typeof dialog.showModal === 'function') {
       } else {
         inspector.close();
       }
-    } else if (history.state?.returnToLastCard) {
-      deck.go(deck.last, true);
     } else {
       showSection(id, true);
     }
@@ -250,26 +249,20 @@ if (typeof dialog.showModal === 'function') {
       history.back();
     } else {
       const id = inspector.entry.id;
-      const sectionId = id === 'profile' ? 'about' : id === 'pokepy' ? 'contact' : 'projects';
+      const sectionId = id === 'profile' ? 'about' : id === 'pokepy' ? 'footer' : 'projects';
       history.replaceState(null, '', `#${sectionId}`);
       inspector.close();
     }
   }
 
   function updateNavigation() {
-    const contactVisible = window.scrollY >= contactThreshold;
-    const id = contactVisible ? 'contact' : (deck.active > 0 ? 'projects' : 'about');
+    const id = deck.active > 0 ? 'projects' : 'about';
     if (id === currentSection) return;
     currentSection = id;
     navigation.forEach(link => {
       if (link.hash === `#${id}`) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     });
-  }
-
-  function measureNavigation() {
-    contactThreshold = contact.getBoundingClientRect().top + window.scrollY - innerHeight * .58;
-    updateNavigation();
   }
 
   document.addEventListener('click', event => {
@@ -282,14 +275,8 @@ if (typeof dialog.showModal === 'function') {
       history.pushState({ inspectionFrom: hash() }, '', link.hash);
       inspector.open(entry, routes.get(id), link);
     } else {
-      if (link.hash !== location.hash) {
-        if (link === deck.contactCue) history.replaceState({ returnToLastCard: true }, '');
-        history.pushState(null, '', link.hash);
-      }
+      if (link.hash !== location.hash) history.pushState(null, '', link.hash);
       showSection(id);
-      if (id === 'contact' && (event.detail === 0 || link.classList.contains('contact-cue'))) {
-        contact.querySelector('h2').focus({ preventScroll: true });
-      }
     }
   });
 
@@ -298,24 +285,30 @@ if (typeof dialog.showModal === 'function') {
   }
 
   root.classList.add('enhanced');
-  history.scrollRestoration = 'manual';
-  if (!location.hash || hash() === 'about' || hash() === 'home') section.dataset.enter = '';
+  if (navigationType === 'navigate' && (!location.hash || hash() === 'about' || hash() === 'home')) {
+    section.dataset.enter = '';
+    const first = deck.cards[0].element;
+    first.addEventListener('animationend', () => { delete section.dataset.enter; }, { once: true });
+  }
   deck.refreshLayout();
-  deck.render();
-  readRoute();
-  measureNavigation();
-  new ResizeObserver(measureNavigation).observe(section);
+  readRoute(true);
+  deck.syncScroll();
+  updateNavigation();
   const activeObserver = new MutationObserver(updateNavigation);
   activeObserver.observe(deck.stage, { attributes: true, attributeFilter: ['data-active'] });
-  const contactCopy = contact.querySelector('.contact-copy');
-  const contactObserver = new IntersectionObserver(([entry], observer) => {
-    if (!entry.isIntersecting) return;
-    contact.dataset.arrived = '';
-    observer.disconnect();
-  }, { threshold: .16 });
-  contactObserver.observe(contactCopy);
-  window.addEventListener('scroll', updateNavigation, { passive: true });
-  window.addEventListener('resize', measureNavigation, { passive: true });
   window.addEventListener('popstate', queueRoute);
   window.addEventListener('hashchange', queueRoute);
 }
+
+footer.querySelector('[data-footer-year]').textContent = new Date().getFullYear();
+footerSignature.dataset.write = '';
+const signatureObserver = new IntersectionObserver((entries) => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) {
+      delete footerSignature.dataset.written;
+    } else if (entry.intersectionRatio >= .65) {
+      footerSignature.dataset.written = '';
+    }
+  }
+}, { threshold: [0, .65] });
+signatureObserver.observe(footerSignature);

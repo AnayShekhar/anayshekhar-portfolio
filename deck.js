@@ -19,14 +19,11 @@ export class CardDeck {
     this.active = -1;
     this.frame = 0;
     this.drag = null;
-    this.departure = -1;
     this.stackOpacity = -1;
-    this.exitStart = Infinity;
-    this.exitDistance = 1;
+    this.pinDistance = Infinity;
     this.section.style.setProperty('--card-total', this.cards.length);
     this.stage.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight');
 
-    this.contactCue = this.stage.querySelector('.contact-cue');
     this.status = this.stage.querySelector('.deck-status');
 
     window.addEventListener('scroll', this.readScroll, { passive: true });
@@ -45,9 +42,7 @@ export class CardDeck {
     this.top = this.section.getBoundingClientRect().top + window.scrollY;
     this.step = this.anchor.offsetTop;
     if (!this.step) return;
-    const stageHeight = this.stage.offsetHeight;
-    this.exitStart = (this.section.offsetHeight - stageHeight) / this.step;
-    this.exitDistance = stageHeight * .46 / this.step;
+    this.pinDistance = this.section.offsetHeight - this.stage.offsetHeight;
     this.readScroll();
   };
 
@@ -64,9 +59,23 @@ export class CardDeck {
     this.go(clamp(current + direction, 0, this.last));
   }
 
+  syncScroll() {
+    this.readScroll();
+    cancelAnimationFrame(this.frame);
+    this.frame = 0;
+    this.position.snap();
+    this.render();
+  }
+
   readScroll = () => {
     if (!this.step || this.drag?.active) return;
-    this.position.target = clamp((window.scrollY - this.top) / this.step, 0, this.exitStart + this.exitDistance);
+    const offset = window.scrollY - this.top;
+    const releaseOffset = Math.max(0, offset - this.pinDistance);
+    if (releaseOffset !== this.releaseOffset) {
+      this.releaseOffset = releaseOffset;
+      this.stage.style.setProperty('--deck-release-offset', `${releaseOffset}px`);
+    }
+    this.position.target = clamp(offset / this.step, 0, this.last);
     if (reducedMotion.matches) {
       cancelAnimationFrame(this.frame);
       this.frame = 0;
@@ -93,8 +102,6 @@ export class CardDeck {
 
   render() {
     const position = clamp(this.position.value, 0, this.last);
-    const exitProgress = clamp((this.position.value - this.exitStart) / this.exitDistance, 0, 1);
-    const departure = reducedMotion.matches ? Number(exitProgress === 1) : easeInOut(exitProgress);
     const active = Math.round(position);
     const from = Math.min(this.last - 1, Math.floor(position));
     const progress = position - from;
@@ -103,13 +110,8 @@ export class CardDeck {
     const sweepDistance = coarsePointer.matches ? 62 : 45;
     const spread = reducedMotion.matches
       ? Number(active !== 0)
-      : easeInOut(clamp(position * 1.8, 0, 1)) * (1 - departure * .82);
+      : easeInOut(clamp(position * 1.8, 0, 1));
     const total = this.cards.length;
-    if (departure !== this.departure) {
-      this.departure = departure;
-      this.stage.style.setProperty('--departure', departure);
-      this.stage.inert = departure === 1;
-    }
 
     const opacity = clamp(spread * 1.55, 0, 1);
     if (opacity !== this.stackOpacity) {
@@ -149,7 +151,6 @@ export class CardDeck {
     const next = this.cards[active];
     const name = next.element.dataset.name;
     const focusCard = previous?.element === document.activeElement;
-    const focusContactCue = active !== this.last && this.contactCue === document.activeElement;
     previous?.reset(true);
     this.active = active;
     this.stage.dataset.active = active;
@@ -158,9 +159,8 @@ export class CardDeck {
       slot.toggleAttribute('data-current', current);
       slot.inert = !current;
     });
-    this.contactCue.hidden = active !== this.last;
     this.status.textContent = active ? `${name}, project ${active} of ${this.last}` : '';
-    if (focusCard || focusContactCue) {
+    if (focusCard) {
       next.element.focus({ preventScroll: true });
     }
   }
@@ -181,7 +181,7 @@ export class CardDeck {
   setupSwipe() {
     let suppressClick = false;
     this.stack.addEventListener('pointerdown', event => {
-      if (event.pointerType !== 'touch' || !event.isPrimary || this.position.target > this.exitStart) return;
+      if (event.pointerType !== 'touch' || !event.isPrimary || window.scrollY - this.top > this.pinDistance) return;
       suppressClick = false;
       const position = clamp(this.position.value, 0, this.last);
       this.drag = {
