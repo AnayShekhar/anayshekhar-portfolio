@@ -269,10 +269,13 @@ button:enabled { cursor: pointer; }
 }
 
 .interactive-card[data-foil="metal"] {
+  --card-clip: inset(.18% round 4.5% / 3.5%);
   --foil-strength: .96;
   --foil-angle: 155deg;
   --foil-mask: url("assets/cards/foil-orit.png");
 }
+
+.interactive-card[data-foil="metal"] .card-rim { clip-path: var(--card-clip); }
 
 .card-shade, .card-diffraction, .card-sparkles, .card-glare {
   position: absolute;
