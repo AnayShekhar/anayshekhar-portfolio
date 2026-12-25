@@ -300,7 +300,8 @@ if (typeof dialog.showModal === 'function') {
   window.addEventListener('hashchange', queueRoute);
 }
 
-footer.querySelector('[data-footer-year]').textContent = new Date().getFullYear();
+const footerYear = footer.querySelector('[data-footer-year]');
+footerYear.textContent = Math.max(Number(footerYear.textContent), new Date().getFullYear());
 footerSignature.dataset.write = '';
 const signatureObserver = new IntersectionObserver((entries) => {
   for (const entry of entries) {

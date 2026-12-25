@@ -173,7 +173,7 @@ button:enabled { cursor: pointer; }
 }
 
 .interactive-card {
-  --card-clip: inset(0 round 4.4% / 3.5%);
+  --card-clip: inset(.18% var(--card-inset, .18%) round 4.5% / 3.5%);
   position: relative;
   display: block;
   perspective: 980px;
@@ -234,8 +234,7 @@ button:enabled { cursor: pointer; }
 }
 
 .interactive-card[data-foil="silver"] {
-  --card-inset: 2.43%;
-  --card-clip: inset(0 var(--card-inset) round 4.2% / 3.65%);
+  --card-inset: 2.6%;
   --foil-strength: .74;
   --foil-angle: 124deg;
   --foil-mask: url("assets/cards/foil-anay.png");
@@ -269,13 +268,10 @@ button:enabled { cursor: pointer; }
 }
 
 .interactive-card[data-foil="metal"] {
-  --card-clip: inset(.18% round 4.5% / 3.5%);
   --foil-strength: .96;
   --foil-angle: 155deg;
   --foil-mask: url("assets/cards/foil-orit.png");
 }
-
-.interactive-card[data-foil="metal"] .card-rim { clip-path: var(--card-clip); }
 
 .card-shade, .card-diffraction, .card-sparkles, .card-glare {
   position: absolute;
@@ -319,9 +315,9 @@ button:enabled { cursor: pointer; }
 
 .card-rim {
   position: absolute;
-  inset: 0 var(--card-inset, 0%);
+  inset: .18% var(--card-inset, .18%);
   padding: 3.25%;
-  border-radius: 4.4% / 3.5%;
+  border-radius: 4.5% / 3.5%;
   background-image: radial-gradient(ellipse 77% 62% at var(--light-x, 50%) var(--light-y, 50%),
     #fffbe5, #e9effb67 46%, #5d75ae30 78%), var(--spectrum);
   background-size: 100% 100%, 240% 240%;
