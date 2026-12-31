@@ -273,6 +273,13 @@ button:enabled { cursor: pointer; }
   --foil-mask: url("assets/cards/foil-orit.png");
 }
 
+.interactive-card[data-foil="dark"] {
+  --card-inset: 2.6%;
+  --foil-strength: .9;
+  --foil-angle: 135deg;
+  --foil-mask: url("assets/cards/foil-organic.png");
+}
+
 .card-shade, .card-diffraction, .card-sparkles, .card-glare {
   position: absolute;
   inset: 0;

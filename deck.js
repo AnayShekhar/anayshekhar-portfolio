@@ -2,9 +2,9 @@ import { clamp, coarsePointer, InteractiveCard, reducedMotion, Spring } from './
 
 const mix = (from, to, amount) => from + (to - from) * amount;
 const easeInOut = t => t * t * (3 - 2 * t);
-const stackX = [0, 8, -6, 13];
-const stackY = [0, -3.3, -4.2, -6.2];
-const stackAngle = [0, 7, -5, 12];
+const stackX = [0, 8, -6, 13, -11];
+const stackY = [0, -3.3, -4.2, -6.2, -7.4];
+const stackAngle = [0, 7, -5, 12, -10];
 
 export class CardDeck {
   constructor(section) {
@@ -113,7 +113,8 @@ export class CardDeck {
       : easeInOut(clamp(position * 1.8, 0, 1));
     const total = this.cards.length;
 
-    const opacity = clamp(spread * 1.55, 0, 1);
+    // Stay opaque once the stack starts to fan out, so cards never show through each other.
+    const opacity = spread > 0 ? 1 : 0;
     if (opacity !== this.stackOpacity) {
       this.stackOpacity = opacity;
       this.slots.slice(1).forEach(slot => { slot.style.opacity = String(opacity); });
