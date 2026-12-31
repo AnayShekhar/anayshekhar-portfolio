@@ -299,17 +299,3 @@ if (typeof dialog.showModal === 'function') {
   window.addEventListener('popstate', queueRoute);
   window.addEventListener('hashchange', queueRoute);
 }
-
-const footerYear = footer.querySelector('[data-footer-year]');
-footerYear.textContent = Math.max(Number(footerYear.textContent), new Date().getFullYear());
-footerSignature.dataset.write = '';
-const signatureObserver = new IntersectionObserver((entries) => {
-  for (const entry of entries) {
-    if (!entry.isIntersecting) {
-      delete footerSignature.dataset.written;
-    } else if (entry.intersectionRatio >= .65) {
-      footerSignature.dataset.written = '';
-    }
-  }
-}, { threshold: [0, .65] });
-signatureObserver.observe(footerSignature);

@@ -43,10 +43,20 @@ export class CardDeck {
     this.step = this.anchor.offsetTop;
     if (!this.step) return;
     this.pinDistance = this.section.offsetHeight - this.stage.offsetHeight;
+    if (this.pendingIndex !== undefined) {
+      const index = this.pendingIndex;
+      delete this.pendingIndex;
+      requestAnimationFrame(() => this.go(index, true));
+    }
     this.readScroll();
   };
 
   go(index, immediate = reducedMotion.matches) {
+    // A mobile viewport can start at zero until the first resize observation.
+    if (!this.step) {
+      this.pendingIndex = index;
+      return;
+    }
     window.scrollTo({ top: this.top + this.step * index, behavior: immediate ? 'instant' : 'smooth' });
     if (immediate) {
       this.position.snap(index);

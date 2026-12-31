@@ -1,6 +1,6 @@
 @font-face {
-  font-family: "Inter";
-  src: url("assets/fonts/inter-variable-latin.woff2") format("woff2");
+  font-family: "Hanken Grotesk";
+  src: url("assets/fonts/hanken-grotesk-variable-latin.woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
 }
@@ -19,7 +19,7 @@
   --deck-card-width: min(410px, 74vw, 44svh);
   --ease: cubic-bezier(.22, .8, .25, 1);
   --spring: cubic-bezier(.18, .85, .25, 1);
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 14px;
   line-height: 1.5;
   color: var(--ink);
@@ -345,16 +345,38 @@ button:enabled { cursor: pointer; }
   opacity: calc(var(--reflection, 0) * .72);
 }
 
-.entry-links span {
+.entry-links span, .publication a span {
   display: inline-block;
   margin-left: 2px;
   color: var(--muted);
   transition: transform .22s var(--ease);
 }
 
-.entry-links a:hover span {
+.entry-links a:hover span, .publication a:hover span {
   transform: translate(2px, -2px);
 }
+
+.research-page {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: var(--screen);
+}
+
+.research {
+  width: min(660px, 100% - 2 * var(--edge));
+  margin-inline: auto;
+  padding-block: clamp(44px, 8svh, 88px) 72px;
+  outline: none;
+}
+
+.publication {
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+
+.publication h2 { font-weight: 550; margin-bottom: 4px; text-wrap: balance; }
+.publication-summary { margin-top: 14px; }
 
 .signature-footer {
   border-top: 1px solid var(--line);
@@ -426,7 +448,7 @@ button:enabled { cursor: pointer; }
 .entries .entry { margin-top: 46px; }
 .enhanced .entries { display: none; }
 
-.entry h2 {
+.entry h2, .research h1 {
   margin-bottom: 14px;
   font-size: clamp(34px, 5vw, 51px);
   letter-spacing: -.065em;
@@ -436,8 +458,8 @@ button:enabled { cursor: pointer; }
 
 .entry-lead { font-size: clamp(16px, 1.45vw, 19px); line-height: 1.55; letter-spacing: -.02em; }
 .entry-section { margin-top: 21px; padding-top: 17px; border-top: 1px solid var(--line); }
-.entry-section h3 { font-size: 12px; font-weight: 600; margin-bottom: 6px; }
-.entry-section p, .entry-section ul { color: #484848; line-height: 1.6; }
+.entry-section h3, .publication-meta { font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+.entry-section p, .entry-section ul, .publication-summary { color: #484848; line-height: 1.6; }
 .entry-section ul { padding-left: 17px; margin-bottom: 9px; }
 .muted { color: var(--muted); }
 .entry-links { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 13px; }
