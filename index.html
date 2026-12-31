@@ -11,6 +11,9 @@
   <link rel="stylesheet" href="style.css">
   <script async src="https://www.googletagmanager.com/gtm.js?id=G-VF605EBY79"></script>
   <script>
+    // Hide the no-script layout until script.js has run; show it again if it never does.
+    document.documentElement.classList.add('js');
+    document.addEventListener('DOMContentLoaded', () => document.documentElement.classList.remove('js'));
     if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
     if (performance.getEntriesByType('navigation')[0]?.type === 'reload' && (location.hash || history.state)) {
       history.replaceState(null, '', location.pathname + location.search);

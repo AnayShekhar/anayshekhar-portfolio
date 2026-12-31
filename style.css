@@ -107,6 +107,9 @@ button:enabled { cursor: pointer; }
 
 .deck-stage:not(.enhanced *) .card-slot { width: var(--deck-card-width); }
 
+.js:not(.enhanced) .card-slot + .card-slot,
+.js:not(.enhanced) .entries { visibility: hidden; }
+
 .enhanced .deck { height: calc(var(--screen) + (var(--card-total) - .82) * var(--step)); }
 .enhanced .collection-anchor { top: var(--step); }
 
